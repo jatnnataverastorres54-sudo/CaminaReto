@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "CaminaReto",
+    "slug": "caminareto",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.caminareto.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.caminareto.app",
+      "permissions": ["android.permission.health.READ_STEPS"]
+    },
+    "plugins": [
+      [
+        "expo-sensors",
+        { "motionPermission": "CaminaReto usa el sensor de movimiento para contar tus pasos." }
+      ],
+      "react-native-health-connect",
+      ["expo-build-properties", { "android": { "minSdkVersion": 26 } }]
+    ]
+  }
+}
