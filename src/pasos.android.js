@@ -7,14 +7,14 @@ import {
   readRecords,
   requestPermission,
 } from 'react-native-health-connect';
-import { diasDeLaSemana, sumarPorDia } from './calculos';
+import { sumarPorDia } from './calculos';
 
 export const FUENTE = 'Health Connect';
 
 const tienePasos = (permisos) =>
   permisos.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
 
-export async function leerSemana({ pedirPermiso }) {
+export async function leerDias({ dias, pedirPermiso }) {
   if ((await getSdkStatus()) !== SdkAvailabilityStatus.SDK_AVAILABLE) {
     throw new Error('Instala o actualiza Health Connect desde Play Store y vuelve a intentarlo.');
   }
@@ -28,7 +28,6 @@ export async function leerSemana({ pedirPermiso }) {
     throw new Error('Falta el permiso. Actívalo en Ajustes > Health Connect > Permisos de apps > CaminaReto.');
   }
 
-  const dias = diasDeLaSemana(new Date());
   const registros = [];
   let pageToken;
   do {

@@ -1,40 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
-import { FUENTE, leerSemana } from '../pasos';
+import { StyleSheet, Text, View } from 'react-native';
+import { FUENTE } from '../pasos';
 import { Aviso, Boton, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
 
 const NOMBRES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-export default function Pasos() {
-  const [dias, setDias] = useState(null);
-  const [error, setError] = useState(null);
-  const [cargando, setCargando] = useState(true);
-  const ocupado = useRef(false);
-
-  const actualizar = useCallback(async (pedirPermiso) => {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    setCargando(true);
-    try {
-      setDias(await leerSemana({ pedirPermiso }));
-      setError(null);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      ocupado.current = false;
-      setCargando(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    actualizar(true);
-    // Al volver a la app se vuelve a leer, sin pedir permiso otra vez.
-    const suscripcion = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') actualizar(false);
-    });
-    return () => suscripcion.remove();
-  }, [actualizar]);
-
+export default function Pasos({ dias, error, cargando, guardado, sincronizar }) {
   const hoy = dias?.[dias.length - 1];
   const total = dias?.reduce((suma, d) => suma + d.pasos, 0) ?? 0;
   const manuales = dias?.reduce((suma, d) => suma + d.manuales, 0) ?? 0;
@@ -68,7 +38,10 @@ export default function Pasos() {
         </>
       )}
 
-      <Boton texto="Actualizar" onPress={() => actualizar(true)} ocupado={cargando} />
+      {guardado && (
+        <Suave>Sincronizado a las {guardado.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Suave>
+      )}
+      <Boton texto="Actualizar" onPress={() => sincronizar(true)} ocupado={cargando} />
     </Pantalla>
   );
 }

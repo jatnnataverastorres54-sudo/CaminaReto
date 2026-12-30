@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { fechaTexto, inicioDeSemana } from '../calculos';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
 
-export default function Grupos({ usuarioId }) {
+export default function Grupos({ usuarioId, guardado }) {
   const [grupos, setGrupos] = useState(null);
+  const [semana, setSemana] = useState({}); // pasos de esta semana por persona
   const [codigo, setCodigo] = useState('');
   const [nombre, setNombre] = useState('');
   const [error, setError] = useState(null);
@@ -17,13 +19,22 @@ export default function Grupos({ usuarioId }) {
       .select('id, nombre, codigo, miembros (usuario_id, perfiles (nombre))')
       .order('creado_en');
     if (error) return setError(mensajeDeError(error));
+    const pasos = await supabase
+      .from('pasos_diarios')
+      .select('usuario_id, pasos')
+      .gte('fecha', fechaTexto(inicioDeSemana(new Date())));
+    if (pasos.error) return setError(mensajeDeError(pasos.error));
+
+    const totales = {};
+    for (const fila of pasos.data) totales[fila.usuario_id] = (totales[fila.usuario_id] ?? 0) + fila.pasos;
     setError(null);
+    setSemana(totales);
     setGrupos(data);
   }, []);
 
   useEffect(() => {
     cargar();
-  }, [cargar]);
+  }, [cargar, guardado]); // se relee cuando se guardan pasos nuevos
 
   // Ejecuta una acción en el servidor y vuelve a leer la lista.
   async function hacer(accion, limpiar) {
@@ -70,11 +81,15 @@ export default function Grupos({ usuarioId }) {
         <Tarjeta key={grupo.id}>
           <Text style={estilos.subtitulo}>{grupo.nombre}</Text>
           <Text selectable style={estilos.codigo}>{grupo.codigo}</Text>
+          <Suave style={{ fontSize: 14 }}>Pasos de esta semana</Suave>
           {grupo.miembros.map((m) => (
-            <Text key={m.usuario_id} style={estilos.miembro}>
-              {m.perfiles?.nombre}
-              {m.usuario_id === usuarioId ? ' (tú)' : ''}
-            </Text>
+            <View key={m.usuario_id} style={estilos.fila}>
+              <Text style={estilos.miembro}>
+                {m.perfiles?.nombre}
+                {m.usuario_id === usuarioId ? ' (tú)' : ''}
+              </Text>
+              <Text style={estilos.miembro}>{semana[m.usuario_id] ?? 0}</Text>
+            </View>
           ))}
           <Boton
             texto="Compartir código"
@@ -113,5 +128,6 @@ const estilos = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 12,
   },
+  fila: { flexDirection: 'row', justifyContent: 'space-between' },
   miembro: { fontFamily: letra.fuerte, fontSize: 16, color: color.texto },
 });

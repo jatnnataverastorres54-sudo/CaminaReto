@@ -41,3 +41,26 @@ export function sumarPorDia(registros, dias) {
     return { inicio, pasos: Math.max(0, ...Object.values(porApp)), manuales };
   });
 }
+
+// Fecha del teléfono como la guarda la base de datos: AAAA-MM-DD.
+export function fechaTexto(fecha) {
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}
+
+// La semana actual y, el lunes antes de las 12:00, también la anterior (aún se puede sincronizar).
+export function diasASincronizar(ahora) {
+  const actual = diasDeLaSemana(ahora);
+  if (ahora.getDay() !== 1 || ahora.getHours() >= 12) return actual;
+  const domingoPasado = new Date(inicioDeSemana(ahora).getTime() - 1);
+  return [...diasDeLaSemana(domingoPasado), ...actual];
+}
+
+// Solo se guarda un día si tiene más pasos que lo ya guardado. Así un dato a medias
+// (el iPhone borra lo de hace más de 7 días) no pisa uno completo, y no se guardan ceros.
+export function porGuardar(dias, guardados, usuarioId) {
+  const anterior = new Map(guardados.map((g) => [g.fecha, g.pasos]));
+  return dias
+    .map((d) => ({ usuario_id: usuarioId, fecha: fechaTexto(d.inicio), pasos: Math.min(d.pasos, 100000) }))
+    .filter((fila) => fila.pasos > (anterior.get(fila.fecha) ?? 0));
+}

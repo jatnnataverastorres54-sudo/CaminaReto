@@ -1,10 +1,9 @@
 // iPhone: sensor de movimiento (CoreMotion). Solo guarda los últimos 7 días.
 import { Pedometer } from 'expo-sensors';
-import { diasDeLaSemana } from './calculos';
 
 export const FUENTE = 'Sensor de movimiento del iPhone';
 
-export async function leerSemana({ pedirPermiso }) {
+export async function leerDias({ dias, pedirPermiso }) {
   if (!(await Pedometer.isAvailableAsync())) {
     throw new Error('Este iPhone no puede contar pasos.');
   }
@@ -17,7 +16,6 @@ export async function leerSemana({ pedirPermiso }) {
     throw new Error('Falta el permiso. Actívalo en Ajustes > CaminaReto > Movimiento y actividad física.');
   }
 
-  const dias = diasDeLaSemana(new Date());
   return Promise.all(
     dias.map(async ({ inicio, fin }) => {
       const { steps } = await Pedometer.getStepCountAsync(inicio, fin);

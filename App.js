@@ -14,6 +14,7 @@ import Broma from './src/pantallas/Broma';
 import Entrar from './src/pantallas/Entrar';
 import Grupos from './src/pantallas/Grupos';
 import Pasos from './src/pantallas/Pasos';
+import { useSincronizacion } from './src/sincronizar';
 import { supabase } from './src/supabase';
 import { color, letra } from './src/ui';
 
@@ -22,11 +23,35 @@ const SECCIONES = [
   { id: 'pasos', texto: 'Mis pasos' },
 ];
 
+// La app ya dentro: sincroniza los pasos y cambia entre pestañas.
+function Principal({ usuarioId }) {
+  const [seccion, setSeccion] = useState('grupo');
+  const pasos = useSincronizacion(usuarioId);
+
+  return (
+    <>
+      {seccion === 'grupo' ? <Grupos usuarioId={usuarioId} guardado={pasos.guardado} /> : <Pasos {...pasos} />}
+      <View style={estilos.barra}>
+        {SECCIONES.map((s) => (
+          <Pressable
+            key={s.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: s.id === seccion }}
+            onPress={() => setSeccion(s.id)}
+            style={[estilos.pestana, s.id === seccion && estilos.activa]}
+          >
+            <Text style={[estilos.textoPestana, s.id === seccion && { color: '#145234' }]}>{s.texto}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+}
+
 export default function App() {
   const [letrasListas, errorDeLetras] = useFonts({ Nunito_500Medium, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
   const [sesion, setSesion] = useState(undefined); // undefined = todavía no se sabe
   const [bromaVista, setBromaVista] = useState(undefined);
-  const [seccion, setSeccion] = useState('grupo');
   const usuario = sesion?.user;
 
   useEffect(() => {
@@ -38,7 +63,6 @@ export default function App() {
   // La broma se recuerda por cuenta en este teléfono.
   useEffect(() => {
     setBromaVista(undefined);
-    setSeccion('grupo');
     if (!usuario?.id) return;
     AsyncStorage.getItem(`broma:${usuario.id}`)
       .then((valor) => setBromaVista(valor === 'si'))
@@ -58,24 +82,8 @@ export default function App() {
   } else if (!bromaVista) {
     contenido = <Broma nombre={usuario.user_metadata?.nombre ?? 'mi pana'} alTerminar={terminarBroma} />;
   } else {
-    contenido = (
-      <>
-        {seccion === 'grupo' ? <Grupos usuarioId={usuario.id} /> : <Pasos />}
-        <View style={estilos.barra}>
-          {SECCIONES.map((s) => (
-            <Pressable
-              key={s.id}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: s.id === seccion }}
-              onPress={() => setSeccion(s.id)}
-              style={[estilos.pestana, s.id === seccion && estilos.activa]}
-            >
-              <Text style={[estilos.textoPestana, s.id === seccion && { color: '#145234' }]}>{s.texto}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </>
-    );
+    // key: al cambiar de cuenta empieza de cero.
+    contenido = <Principal key={usuario.id} usuarioId={usuario.id} />;
   }
 
   return (
