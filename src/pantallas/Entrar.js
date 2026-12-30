@@ -41,7 +41,7 @@ export default function Entrar() {
         </Svg>
       </View>
       <View>
-        <Titulo style={{ textAlign: 'center', fontSize: 36 }}>CaminaReto</Titulo>
+        <Titulo style={{ textAlign: 'center', fontSize: 36 }}>StepApp</Titulo>
         <Suave style={{ textAlign: 'center' }}>Camina, compite y que el último invite.</Suave>
       </View>
 

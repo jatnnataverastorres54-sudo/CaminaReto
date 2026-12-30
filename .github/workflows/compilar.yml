@@ -47,14 +47,14 @@ jobs:
       - name: Compilar sin firma
         working-directory: ios
         run: |
-          xcodebuild -workspace CaminaReto.xcworkspace -scheme CaminaReto \
+          xcodebuild -workspace StepApp.xcworkspace -scheme StepApp \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build -quiet \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - name: Empaquetar IPA
         run: |
           mkdir Payload
-          cp -R ios/build/Build/Products/Release-iphoneos/CaminaReto.app Payload/
+          cp -R ios/build/Build/Products/Release-iphoneos/StepApp.app Payload/
           zip -qry CaminaReto.ipa Payload
       - uses: actions/upload-artifact@v7
         with:

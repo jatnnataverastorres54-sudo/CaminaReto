@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "CaminaReto",
+    "name": "StepApp",
     "slug": "caminareto",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -23,7 +23,7 @@
       [
         "expo-sensors",
         {
-          "motionPermission": "CaminaReto usa el sensor de movimiento para contar tus pasos."
+          "motionPermission": "StepApp usa el sensor de movimiento para contar tus pasos."
         }
       ],
       "react-native-health-connect",

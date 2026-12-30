@@ -13,7 +13,7 @@ export async function leerDias({ dias, pedirPermiso }) {
     permiso = await Pedometer.requestPermissionsAsync();
   }
   if (!permiso.granted) {
-    throw new Error('Falta el permiso. Actívalo en Ajustes > CaminaReto > Movimiento y actividad física.');
+    throw new Error('Falta el permiso. Actívalo en Ajustes > StepApp > Movimiento y actividad física.');
   }
 
   return Promise.all(

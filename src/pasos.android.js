@@ -25,7 +25,7 @@ export async function leerDias({ dias, pedirPermiso }) {
     permisos = await requestPermission([{ accessType: 'read', recordType: 'Steps' }]);
   }
   if (!tienePasos(permisos)) {
-    throw new Error('Falta el permiso. Actívalo en Ajustes > Health Connect > Permisos de apps > CaminaReto.');
+    throw new Error('Falta el permiso. Actívalo en Ajustes > Health Connect > Permisos de apps > StepApp.');
   }
 
   const registros = [];
