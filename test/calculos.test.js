@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resumen, rachaDeDias, mejorReto, medallas, circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { marcaDePulla, pullaSinVer, ventajaDelSiguiente, resumen, rachaDeDias, mejorReto, medallas, circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
 import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
@@ -91,4 +91,14 @@ test('récords, rachas y medallas', () => {
   assert.equal(rachaDeDias(filas, 'yo', '2026-12-31'), 2);
   assert.equal(rachaDeDias(filas, 'yo', '2027-01-01'), 0);
   assert.deepEqual(medallas(semanas, filas, 'yo').filter((m) => m.lograda).map((m) => m.nombre), ['Primera victoria', '10,000 pasos en un día', 'Cumplió una invitación']);
+});
+
+test('burlas: cuál falta por ver y por cuánto vas de último', () => {
+  const p = { de_id: 'a', para_id: 'yo', fecha: '2026-12-31', frase: 1 };
+  assert.equal(pullaSinVer([p], 'yo', []), p);
+  assert.equal(pullaSinVer([p], 'yo', [marcaDePulla(p)]), null);
+  assert.equal(pullaSinVer([p], 'a', []), null);
+  const tabla = [{ usuario_id: 'a', pasos: 900, puesto: 1 }, { usuario_id: 'b', pasos: 500, puesto: 2 }, { usuario_id: 'yo', pasos: 100, puesto: 3 }];
+  assert.equal(ventajaDelSiguiente(tabla, 'yo'), 400);
+  assert.equal(ventajaDelSiguiente(tabla, 'b'), null);
 });

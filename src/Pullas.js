@@ -7,11 +7,13 @@ import { FRASES } from './frases';
 import { supabase } from './supabase';
 import { Aviso, Suave, Tarjeta, color, letra } from './ui';
 
-export default function Pullas({ semanaId, posiciones, grupo, usuarioId }) {
+// `posiciones` cambia cada vez que se releen en vivo: las frases se releen con ellas.
+export function usePullas(semanaId, posiciones) {
   const [pullas, setPullas] = useState([]);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
+    if (!semanaId) return;
     try {
       setPullas(await leerPullas(semanaId));
       setError(null);
@@ -20,21 +22,24 @@ export default function Pullas({ semanaId, posiciones, grupo, usuarioId }) {
     }
   }, [semanaId]);
 
-  // `posiciones` cambia cada vez que se releen en vivo: las frases se releen con ellas.
   useEffect(() => {
     cargar();
   }, [cargar, posiciones]);
-
-  const peor = Math.max(0, ...posiciones.map((p) => p.puesto));
-  const ultimos = peor > 1 ? posiciones.filter((p) => p.puesto === peor) : [];
-  const yoVoyDeUltimo = ultimos.some((p) => p.usuario_id === usuarioId);
-  const nombre = (id) => nombreDe(grupo, id, usuarioId);
 
   async function mandar(para, frase) {
     const { error } = await supabase.rpc('mandar_pulla', { p_semana: semanaId, p_para: para, p_frase: frase });
     if (error) return setError(mensajeDeError(error));
     await cargar();
   }
+
+  return { pullas, error, mandar };
+}
+
+export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuarioId }) {
+  const peor = Math.max(0, ...posiciones.map((p) => p.puesto));
+  const ultimos = peor > 1 ? posiciones.filter((p) => p.puesto === peor) : [];
+  const yoVoyDeUltimo = ultimos.some((p) => p.usuario_id === usuarioId);
+  const nombre = (id) => nombreDe(grupo, id, usuarioId);
 
   return (
     <>

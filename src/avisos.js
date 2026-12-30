@@ -3,8 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { avisosDelReto, teAcabanDePasar, vanDelante } from './calculos';
-import { leerPullas, leerSemana, nombreDe } from './datos';
-import { FRASES } from './frases';
+import { leerSemana, nombreDe } from './datos';
 
 const CANAL = 'reto';
 
@@ -52,29 +51,11 @@ export async function avisarSiTePasaron(grupos, usuarioId) {
     const delante = vanDelante(posiciones, usuarioId);
     const nuevos = teAcabanDePasar(guardado ? JSON.parse(guardado) : null, delante);
     await AsyncStorage.setItem(clave, JSON.stringify(delante));
-    await avisarFrases(grupo, semana.id, usuarioId).catch(() => {});
     if (!nuevos.length) continue;
 
     const nombres = nuevos.map((id) => nombreDe(grupo, id, usuarioId)).join(' y ');
     await Notifications.scheduleNotificationAsync({
       content: { title: `¡${nombres} te ${nuevos.length > 1 ? 'pasaron' : 'pasó'}!`, body: `En ${grupo.nombre}. Muévete.` },
-      trigger: Platform.OS === 'android' ? { channelId: CANAL } : null,
-    });
-  }
-}
-
-// Avisa de las frases que te han mandado y aún no habías visto.
-async function avisarFrases(grupo, semanaId, usuarioId) {
-  const mias = (await leerPullas(semanaId)).filter((p) => p.para_id === usuarioId);
-  const clave = `frases:${usuarioId}:${semanaId}`;
-  const vistas = JSON.parse((await AsyncStorage.getItem(clave)) ?? '[]');
-  const marca = (p) => `${p.de_id}:${p.fecha}:${p.frase}`;
-  const nuevas = mias.filter((p) => !vistas.includes(marca(p)));
-  if (!nuevas.length) return;
-  await AsyncStorage.setItem(clave, JSON.stringify(mias.map(marca)));
-  for (const p of nuevas) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: `${nombreDe(grupo, p.de_id, usuarioId)} en ${grupo.nombre}`, body: FRASES[p.frase] },
       trigger: Platform.OS === 'android' ? { channelId: CANAL } : null,
     });
   }

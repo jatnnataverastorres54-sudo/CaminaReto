@@ -40,7 +40,7 @@ export async function leerHistorial(grupoId) {
   return revisar(
     await supabase
       .from('semanas')
-      .select('id, inicio, dias, modo, premio, ganador_id, perdedor_id, cumplida_en, cerrada_en, resultados (usuario_id, pasos, puesto), opciones_premio (texto)')
+      .select('id, inicio, dias, modo, premio, ganador_id, perdedor_id, cumplida_en, cerrada_en, foto_en, resultados (usuario_id, pasos, puesto), opciones_premio (texto)')
       .eq('grupo_id', grupoId)
       .not('cerrada_en', 'is', null)
       .order('inicio', { ascending: false })

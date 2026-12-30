@@ -52,3 +52,7 @@ Ejecuta `fase4.sql` una sola vez en el SQL Editor, despues de `esquema.sql`.
 ## Bloque 3
 
 Ejecuta `fase5-pullas.sql` una sola vez.
+
+## Bloque 4
+
+Ejecuta `fase5-bloque4.sql` una sola vez (retos 2 contra 2 y foto del castigo; crea la carpeta privada `pruebas` en Storage).

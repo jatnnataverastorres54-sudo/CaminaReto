@@ -1,5 +1,6 @@
 // Pasa los errores de Supabase a algo que se entienda.
 const MENSAJES = [
+  [/leer_duelos|crear_duelo|responder_duelo|foto_en|guardar_foto|bucket not found/i, 'Falta ejecutar supabase/fase5-bloque4.sql en Supabase.'],
   [/public\.pullas|mandar_pulla/i, 'Falta ejecutar supabase/fase5-pullas.sql en Supabase.'],
   [/\.dias does not exist|elegir_duracion/i, 'Falta ejecutar supabase/fase5.sql en Supabase.'],
   [/guardar_pregunta|preguntas_de|recuperar_clave/i, 'Falta ejecutar supabase/fase5-pregunta.sql en Supabase.'],

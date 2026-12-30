@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { diasQueQuedan } from '../calculos';
 import Carrera from '../Carrera';
+import Duelos from '../Duelos';
 import { leerHistorial, leerSemana, nombreDe } from '../datos';
 import { mensajeDeError } from '../errores';
-import Pullas from '../Pullas';
+import { FRASES } from '../frases';
+import Pullas, { usePullas } from '../Pullas';
 import { Aviso, Boton, Opciones, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
 import Resultado from './Resultado';
+import Retar from './Retar';
 
 export const MODOS = {
   ganador: 'lo escoge quien gane',
@@ -21,6 +24,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
   const [datos, setDatos] = useState(null);
   const [vista, setVista] = useState('carrera');
   const [anuncio, setAnuncio] = useState(null);
+  const [retando, setRetando] = useState(false);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
@@ -59,6 +63,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     };
   }, [grupo.id]);
 
+  const frases = usePullas(datos?.grupoId === grupo.id ? datos.semana.id : null, datos?.posiciones);
+
   if (anuncio) {
     return (
       <Resultado
@@ -73,6 +79,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     );
   }
 
+  if (retando) return <Retar grupo={grupo} usuarioId={usuarioId} alTerminar={() => setRetando(false)} />;
+
   const actual = datos?.grupoId === grupo.id ? datos : null;
   const corredores =
     actual?.posiciones.map((p) => ({
@@ -84,6 +92,17 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     })) ?? [];
   const esperando = actual ? grupo.miembros.filter((m) => !actual.posiciones.some((p) => p.usuario_id === m.usuario_id)) : [];
   const quedan = actual ? diasQueQuedan(actual.semana.inicio, actual.semana.dias ?? 7, new Date()) : null;
+  // La burla más nueva de cada persona se queda sobre su muñeco.
+  const globos = {};
+  for (const p of frases.pullas) {
+    const paraTi = p.para_id === usuarioId;
+    globos[p.para_id] ??= {
+      paraTi,
+      titulo: `${paraTi ? 'Para ti' : `Para ${nombreDe(grupo, p.para_id, usuarioId)}`} · de ${nombreDe(grupo, p.de_id, usuarioId)}`,
+      texto: FRASES[p.frase],
+    };
+  }
+  const mio = globos[usuarioId];
   const ultimo = corredores.length ? corredores[corredores.length - 1].puesto : 0;
 
   return (
@@ -94,12 +113,18 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
         {actual && <Text style={estilos.quedan}>{quedan === 0 ? 'Último día' : `Quedan ${quedan} días`}</Text>}
       </View>
       <Aviso>{error}</Aviso>
+      {mio && (
+        <View style={estilos.paraTi}>
+          <Text style={estilos.paraTiTitulo}>💬 {mio.titulo}</Text>
+          <Text style={estilos.paraTiTexto}>{mio.texto}</Text>
+        </View>
+      )}
 
       <Opciones opciones={[['carrera', 'Carrera'], ['tabla', 'Tabla']]} valor={vista} alElegir={setVista} />
 
       {vista === 'carrera' && corredores.length > 0 && (
         <>
-          <Carrera key={grupo.id} corredores={corredores} />
+          <Carrera key={grupo.id} corredores={corredores} globos={globos} enfocar={mio ? usuarioId : null} />
           <Text style={estilos.vivo}>● En vivo</Text>
           <Suave style={{ textAlign: 'center', fontSize: 14 }}>Desliza con el dedo para ver a los demás</Suave>
         </>
@@ -132,8 +157,10 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       )}
 
       {actual && (
-        <Pullas key={actual.semana.id} semanaId={actual.semana.id} posiciones={actual.posiciones} grupo={grupo} usuarioId={usuarioId} />
+        <Pullas {...frases} posiciones={actual.posiciones} grupo={grupo} usuarioId={usuarioId} />
       )}
+
+      <Duelos grupo={grupo} usuarioId={usuarioId} posiciones={actual?.posiciones} alRetar={() => setRetando(true)} />
 
       {actual && (
         <Tarjeta>
@@ -153,6 +180,9 @@ const estilos = StyleSheet.create({
   mia: { borderColor: color.verde },
   puesto: { fontFamily: letra.negra, fontSize: 17, width: 26, color: color.suave },
   nombre: { fontFamily: letra.negra, fontSize: 17, color: color.texto },
+  paraTi: { backgroundColor: color.coralOscuro, borderRadius: 20, padding: 16, gap: 4 },
+  paraTiTitulo: { fontFamily: letra.negra, fontSize: 14, color: '#FFD45C' },
+  paraTiTexto: { fontFamily: letra.negra, fontSize: 19, color: '#FFFFFF' },
   vivo: { fontFamily: letra.negra, fontSize: 14, color: color.coralOscuro, textAlign: 'center' },
   nota: { fontFamily: letra.fuerte, fontSize: 13, color: color.doradoOscuro },
 });

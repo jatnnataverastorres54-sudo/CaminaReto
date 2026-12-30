@@ -189,3 +189,19 @@ export function medallas(semanas, filas, usuarioId) {
     ['🤝', 'Cumplió una invitación', semanas.some((s) => s.perdedor_id === usuarioId && s.cumplida_en)],
   ].map(([icono, nombre, lograda]) => ({ icono, nombre, lograda }));
 }
+
+// Cada burla se reconoce por quién la mandó, el día y la frase.
+export const marcaDePulla = (p) => `${p.de_id}:${p.fecha}:${p.frase}`;
+
+// La primera burla para ti que todavía no has visto en grande.
+export function pullaSinVer(pullas, usuarioId, vistas) {
+  return pullas.find((p) => p.para_id === usuarioId && !vistas.includes(marcaDePulla(p))) ?? null;
+}
+
+// Si vas de último, cuántos pasos te faltan para alcanzar al siguiente; si no, null.
+export function ventajaDelSiguiente(posiciones, usuarioId) {
+  const yo = posiciones.find((p) => p.usuario_id === usuarioId);
+  if (!yo || posiciones.some((p) => p.puesto > yo.puesto)) return null;
+  const delante = posiciones.filter((p) => p.puesto < yo.puesto).map((p) => p.pasos);
+  return delante.length ? Math.min(...delante) - yo.pasos : null;
+}

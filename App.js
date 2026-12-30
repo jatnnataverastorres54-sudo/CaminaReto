@@ -11,7 +11,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import BotonIcono from './src/iconos';
+import Burla from './src/Burla';
 import Menu from './src/Menu';
+import Retado from './src/Retado';
 import { avisarSiTePasaron, prepararAvisos } from './src/avisos';
 import { leerGrupos, leerMiAvatar } from './src/datos';
 import { mensajeDeError } from './src/errores';
@@ -47,6 +49,7 @@ function Principal({ usuario }) {
   const [miAvatar, setMiAvatar] = useState(undefined);
   const [error, setError] = useState(null);
   const pasos = useSincronizacion(usuarioId);
+  const [hayBurla, setHayBurla] = useState(false);
 
   const cargarGrupos = useCallback(async () => {
     try {
@@ -169,6 +172,29 @@ function Principal({ usuario }) {
             </Pressable>
           ))}
         </View>
+      )}
+      <Burla
+        grupos={grupos}
+        usuarioId={usuarioId}
+        revisar={pasos.guardado}
+        alMostrar={setHayBurla}
+        alResponder={(id) => {
+          setAjuste(null);
+          setPestana('reto');
+          setAbierto(id);
+        }}
+      />
+      {!hayBurla && (
+        <Retado
+          grupos={grupos}
+          usuarioId={usuarioId}
+          revisar={pasos.guardado}
+          alContestar={(id) => {
+            setAjuste(null);
+            setPestana('reto');
+            setAbierto(id);
+          }}
+        />
       )}
       <Menu
         visible={menu}

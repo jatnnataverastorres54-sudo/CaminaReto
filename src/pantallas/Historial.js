@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { rangoSemana } from '../calculos';
 import { leerHistorial, nombreDe } from '../datos';
 import { mensajeDeError } from '../errores';
+import Prueba from '../Prueba';
 import { supabase } from '../supabase';
 import Records from './Records';
 import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, color, letra } from '../ui';
@@ -79,6 +80,15 @@ export default function Historial({ usuarioId, grupo, selector }) {
               ) : (
                 <Suave style={{ fontSize: 14 }}>Nadie propuso ideas: pónganse de acuerdo entre ustedes.</Suave>
               )
+            )}
+
+            {s.ganador_id && (
+              <Prueba
+                semana={s}
+                grupoId={grupo.id}
+                puedeSubir={s.ganador_id === usuarioId || s.perdedor_id === usuarioId}
+                alSubir={cargar}
+              />
             )}
 
             {pendiente && s.ganador_id === usuarioId && (

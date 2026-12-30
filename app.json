@@ -35,7 +35,15 @@
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Pasly usa la cámara para la foto del castigo cumplido.",
+          "photosPermission": "Pasly abre tus fotos para elegir la del castigo cumplido.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "icon": "./assets/icono.png"
   }
