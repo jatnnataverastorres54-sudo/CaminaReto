@@ -64,3 +64,42 @@ export function porGuardar(dias, guardados, usuarioId) {
     .map((d) => ({ usuario_id: usuarioId, fecha: fechaTexto(d.inicio), pasos: Math.min(d.pasos, 100000) }))
     .filter((fila) => fila.pasos > (anterior.get(fila.fecha) ?? 0));
 }
+
+// Cuántos días faltan para que termine la semana (el domingo cuenta como 0).
+export function diasQueQuedan(ahora) {
+  return 6 - ((ahora.getDay() + 6) % 7);
+}
+
+// "28 dic al 3 ene" a partir del lunes en formato AAAA-MM-DD.
+export function rangoSemana(inicio) {
+  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const [a, m, d] = inicio.split('-').map(Number);
+  const texto = (f) => `${f.getDate()} ${meses[f.getMonth()]}`;
+  return `${texto(new Date(a, m - 1, d))} al ${texto(new Date(a, m - 1, d + 6))}`;
+}
+
+// El lunes siguiente al de `ahora`, en formato AAAA-MM-DD.
+export function proximoLunes(ahora) {
+  const lunes = inicioDeSemana(ahora);
+  return fechaTexto(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 7));
+}
+
+// Quiénes van delante de ti. Sirve para saber quién te acaba de pasar.
+export function vanDelante(posiciones, usuarioId) {
+  const yo = posiciones.find((p) => p.usuario_id === usuarioId);
+  if (!yo) return [];
+  return posiciones.filter((p) => p.pasos > yo.pasos).map((p) => p.usuario_id);
+}
+
+// La primera vez (`antes` es null) no se avisa de nadie.
+export function teAcabanDePasar(antes, ahora) {
+  return antes ? ahora.filter((id) => !antes.includes(id)) : [];
+}
+
+// La próxima vez que sea ese día de la semana (0 = domingo) a esa hora.
+export function proximoDia(ahora, diaSemana, hora) {
+  const faltan = (diaSemana - ahora.getDay() + 7) % 7;
+  const fecha = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + faltan, hora);
+  if (fecha <= ahora) fecha.setDate(fecha.getDate() + 7);
+  return fecha;
+}

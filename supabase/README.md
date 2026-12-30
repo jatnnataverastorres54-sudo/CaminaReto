@@ -39,3 +39,7 @@ La clave `secret` / `service_role` no se comparte ni se pone en la app.
 Los pasos los envía el teléfono, así que alguien con conocimientos técnicos podría enviar un número falso.
 La app descarta lo agregado a mano, pero la base de datos no puede comprobar de dónde salió un total.
 Entre amigos suele bastar.
+
+## Fase 4
+
+Ejecuta `fase4.sql` una sola vez en el SQL Editor, despues de `esquema.sql`.

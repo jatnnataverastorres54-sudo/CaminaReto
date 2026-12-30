@@ -1,0 +1,96 @@
+// Semanas cerradas: invitaciones pendientes y cumplidas.
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { rangoSemana } from '../calculos';
+import { leerHistorial, nombreDe } from '../datos';
+import { mensajeDeError } from '../errores';
+import { supabase } from '../supabase';
+import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Titulo, color, letra } from '../ui';
+
+export default function Historial({ usuarioId, grupo, selector }) {
+  const [datos, setDatos] = useState(null);
+  const [escrito, setEscrito] = useState('');
+  const [error, setError] = useState(null);
+
+  const cargar = useCallback(async () => {
+    try {
+      setDatos({ grupoId: grupo.id, semanas: await leerHistorial(grupo.id) });
+      setError(null);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }, [grupo.id]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  async function llamar(funcion, datosLlamada) {
+    const { error } = await supabase.rpc(funcion, datosLlamada);
+    if (error) return setError(mensajeDeError(error));
+    setEscrito('');
+    await cargar();
+  }
+  const escoger = (semanaId, premio) => llamar('escoger_premio', { p_semana: semanaId, p_premio: premio });
+
+  const nombre = (id) => nombreDe(grupo, id, usuarioId);
+  const semanas = datos?.grupoId === grupo.id ? datos.semanas : null;
+
+  return (
+    <Pantalla>
+      <Titulo>Historial</Titulo>
+      {selector}
+      <Aviso>{error}</Aviso>
+      {semanas?.length === 0 && <Suave>Todavía no ha cerrado ninguna semana. La primera cierra el lunes a las 12:00.</Suave>}
+
+      {semanas?.map((s) => {
+        const ideas = s.opciones_premio.map((o) => o.texto);
+        const meTocaEscoger =
+          !s.premio && ((s.modo === 'ganador' && s.ganador_id === usuarioId) || (s.modo === 'perdedor' && s.perdedor_id === usuarioId));
+        const pendiente = s.ganador_id && !s.cumplida_en;
+        return (
+          <View key={s.id} style={[estilos.tarjeta, pendiente && { backgroundColor: color.coral }]}>
+            <Text style={estilos.titulo}>
+              {s.ganador_id
+                ? `${nombre(s.perdedor_id)} → ${nombre(s.ganador_id)}: ${s.premio ?? 'premio por escoger'}`
+                : 'Empate: nadie paga'}
+            </Text>
+            <Text style={estilos.fecha}>
+              {rangoSemana(s.inicio)}
+              {s.cumplida_en ? ' · cumplida' : pendiente ? ' · pendiente' : ''}
+            </Text>
+
+            {meTocaEscoger && s.modo === 'ganador' && (
+              <>
+                {ideas.length > 0 && <Opciones opciones={ideas.map((t) => [t, t])} alElegir={(t) => escoger(s.id, t)} />}
+                <Campo etiqueta="O escribe lo que quieras" value={escrito} onChangeText={setEscrito} maxLength={60} />
+                <Boton texto="Escoger" onPress={() => escrito.trim() && escoger(s.id, escrito.trim())} />
+              </>
+            )}
+            {meTocaEscoger && s.modo === 'perdedor' && (
+              ideas.length > 0 ? (
+                <>
+                  <Suave style={{ fontSize: 14 }}>Te toca escoger qué invitas:</Suave>
+                  <Opciones opciones={ideas.map((t) => [t, t])} alElegir={(t) => escoger(s.id, t)} />
+                </>
+              ) : (
+                <Suave style={{ fontSize: 14 }}>Nadie propuso ideas: pónganse de acuerdo entre ustedes.</Suave>
+              )
+            )}
+
+            {pendiente && s.ganador_id === usuarioId && (
+              <Boton tipo="borde" texto="Marcar como cumplida" onPress={() => llamar('marcar_cumplida', { p_semana: s.id })} />
+            )}
+          </View>
+        );
+      })}
+      <Boton tipo="enlace" texto="Actualizar" onPress={cargar} />
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  tarjeta: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, gap: 10 },
+  titulo: { fontFamily: letra.negra, fontSize: 17, color: color.texto },
+  fecha: { fontFamily: letra.fuerte, fontSize: 14, color: color.suave },
+});

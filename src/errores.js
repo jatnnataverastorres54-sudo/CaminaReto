@@ -1,5 +1,6 @@
 // Pasa los errores de Supabase a algo que se entienda.
 const MENSAJES = [
+  [/avatar|asegurar_semana/i, 'Falta ejecutar supabase/fase4.sql en Supabase.'],
   [/invalid login credentials/i, 'El correo o la contraseña no coinciden.'],
   [/already registered/i, 'Ese correo ya tiene cuenta. Entra con él.'],
   [/password should be at least/i, 'La contraseña es muy corta.'],

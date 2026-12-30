@@ -22,6 +22,25 @@ export const letra = {
   negra: 'Nunito_900Black',
 };
 
+// Botones en fila para elegir una opción. `opciones`: [[valor, texto], ...]
+export function Opciones({ opciones, valor, alElegir }) {
+  return (
+    <View style={estilos.opciones}>
+      {opciones.map(([id, texto]) => (
+        <Pressable
+          key={id}
+          accessibilityRole="button"
+          accessibilityState={{ selected: id === valor }}
+          onPress={() => alElegir(id)}
+          style={[estilos.opcion, id === valor && estilos.opcionElegida]}
+        >
+          <Text style={estilos.textoOpcion}>{texto}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 export function Pantalla({ children }) {
   return (
     <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
@@ -67,6 +86,10 @@ export function Boton({ texto, onPress, ocupado, tipo = 'principal' }) {
 }
 
 const estilos = StyleSheet.create({
+  opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  opcion: { flexGrow: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12, borderRadius: 14, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: '#FFFFFF' },
+  opcionElegida: { borderColor: color.verde, backgroundColor: color.verdeClaro },
+  textoOpcion: { fontFamily: letra.negra, fontSize: 14, color: color.texto },
   pantalla: { flex: 1, backgroundColor: color.fondo },
   contenido: { flexGrow: 1, padding: 24, paddingTop: 64, paddingBottom: 32, gap: 16 },
   titulo: { fontFamily: letra.negra, fontSize: 30, color: color.texto },

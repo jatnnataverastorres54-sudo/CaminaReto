@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diasASincronizar, diasDeLaSemana, inicioDeSemana, porGuardar, sumarPorDia } from '../src/calculos.js';
+import { diasASincronizar, diasDeLaSemana, diasQueQuedan, inicioDeSemana, porGuardar, proximoDia, proximoLunes, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
   const domingo = new Date(2027, 0, 3, 22, 0);
@@ -41,4 +42,28 @@ test('solo se guardan los días que subieron, con la fecha del teléfono', () =>
     'u1'
   );
   assert.deepEqual(filas, [{ usuario_id: 'u1', fecha: '2027-01-05', pasos: 900 }]);
+});
+
+test('avisa solo de quien te acaba de pasar', () => {
+  const tabla = [{ usuario_id: 'a', pasos: 900 }, { usuario_id: 'yo', pasos: 500 }, { usuario_id: 'b', pasos: 500 }];
+  assert.deepEqual(vanDelante(tabla, 'yo'), ['a']);
+  assert.deepEqual(teAcabanDePasar(null, ['a']), []);
+  assert.deepEqual(teAcabanDePasar([], ['a']), ['a']);
+  assert.deepEqual(teAcabanDePasar(['a'], ['a']), []);
+});
+
+test('fechas de la semana y de los avisos', () => {
+  assert.equal(diasQueQuedan(new Date(2026, 11, 28)), 6);
+  assert.equal(diasQueQuedan(new Date(2027, 0, 3)), 0);
+  assert.equal(rangoSemana('2026-12-28'), '28 dic al 3 ene');
+  assert.equal(proximoLunes(new Date(2026, 11, 30)), '2027-01-04');
+  assert.deepEqual(proximoDia(new Date(2027, 0, 3, 11), 0, 10), new Date(2027, 0, 10, 10));
+  assert.deepEqual(proximoDia(new Date(2027, 0, 3, 9), 0, 10), new Date(2027, 0, 3, 10));
+});
+
+test('la zancada se repite y el avatar tiene valores por defecto', () => {
+  assert.deepEqual(angulos(0), angulos(1));
+  assert.equal(angulos(0.5).muslo, 32);
+  assert.equal(avatarDe({ piel: '#000' }, 'x').piel, '#000');
+  assert.equal(avatarDe(null, 'x').peinado, 'corto');
 });

@@ -4,13 +4,14 @@ import { Aviso, Boton, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '..
 
 const NOMBRES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-export default function Pasos({ dias, error, cargando, guardado, sincronizar }) {
+export default function Pasos({ dias, error, cargando, guardado, sincronizar, encabezado }) {
   const hoy = dias?.[dias.length - 1];
   const total = dias?.reduce((suma, d) => suma + d.pasos, 0) ?? 0;
   const manuales = dias?.reduce((suma, d) => suma + d.manuales, 0) ?? 0;
 
   return (
     <Pantalla>
+      {encabezado}
       <View>
         <Titulo>Mis pasos</Titulo>
         <Suave>{FUENTE}</Suave>
