@@ -29,11 +29,30 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew assembleRelease
+      # Se firma con la clave propia (secretos del repositorio). Sin ellos, con la de pruebas.
+      - name: Compilar APK
         working-directory: android
+        env:
+          FIRMA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CLAVE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$FIRMA" ]; then
+            echo "$FIRMA" | base64 -d > "$RUNNER_TEMP/pasly.p12"
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/pasly.p12" \
+              -Pandroid.injected.signing.store.password="$CLAVE" \
+              -Pandroid.injected.signing.key.alias=pasly \
+              -Pandroid.injected.signing.key.password="$CLAVE"
+          else
+            echo "::warning::APK firmado con la clave de pruebas: faltan los secretos de firma."
+            ./gradlew assembleRelease
+          fi
+      - name: Ver con qué clave quedó firmado
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: CaminaReto-apk
+          name: Pasly-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -60,9 +79,9 @@ jobs:
         run: |
           mkdir Payload
           cp -R ios/build/Build/Products/Release-iphoneos/Pasly.app Payload/
-          zip -qry CaminaReto.ipa Payload
+          zip -qry Pasly.ipa Payload
       - uses: actions/upload-artifact@v7
         with:
-          name: CaminaReto-ipa
-          path: CaminaReto.ipa
+          name: Pasly-ipa
+          path: Pasly.ipa
           if-no-files-found: error

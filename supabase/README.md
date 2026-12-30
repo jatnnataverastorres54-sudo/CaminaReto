@@ -65,3 +65,7 @@ Ejecuta `fase5-bloque4.sql` una sola vez (retos 2 contra 2 y foto del castigo; c
 4. En Firebase > **Configuración del proyecto** > **Cuentas de servicio** > **Generar nueva clave privada**.
 5. En Supabase > **Edge Functions** > **Secrets**: nombre `FIREBASE_SERVICE_ACCOUNT`, valor = todo el contenido de ese archivo.
    Esa clave es secreta: no se sube a GitHub ni se comparte.
+
+## Fase final
+
+Ejecuta `fase6.sql` una sola vez.

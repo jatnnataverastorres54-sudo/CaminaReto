@@ -159,3 +159,6 @@ create trigger al_subir_pasos after insert or update of pasos on public.pasos_di
 
 revoke execute on function public.llamar_avisar(), public.aviso_de_burla(), public.aviso_de_reto(),
   public.aviso_de_resultado(), public.aviso_te_pasaron() from public, anon, authenticated;
+
+-- La función que envía (con la clave de servicio) necesita leer y borrar estas dos tablas.
+grant select, delete on public.cola_avisos, public.telefonos to service_role;

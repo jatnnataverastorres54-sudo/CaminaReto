@@ -1,7 +1,7 @@
 // Recuperar la cuenta: nombre de usuario, pregunta de seguridad y contraseña nueva.
 import { t } from '../idioma';
-import { useState } from 'react';
-import { Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Alert } from 'react-native';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Pantalla, Suave, Titulo } from '../ui';
@@ -13,6 +13,14 @@ export default function Recuperar({ volver }) {
   const [clave, setClave] = useState('');
   const [error, setError] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+
+  useEffect(() => {
+    const atras = BackHandler.addEventListener('hardwareBackPress', () => {
+      volver();
+      return true;
+    });
+    return () => atras.remove();
+  }, [volver]);
 
   async function buscar() {
     if (!usuario.trim()) return setError(t('Escribe tu nombre de usuario.'));

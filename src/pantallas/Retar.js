@@ -1,7 +1,7 @@
 // Escoger pareja y rivales para un reto 2 contra 2.
 import { t } from '../idioma';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, Text } from 'react-native';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Titulo, color, letra } from '../ui';
@@ -16,6 +16,14 @@ export default function Retar({ grupo, usuarioId, alTerminar }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const listo = pareja && rivales.length === 2 && apuesta.trim();
+
+  useEffect(() => {
+    const atras = BackHandler.addEventListener('hardwareBackPress', () => {
+      alTerminar();
+      return true;
+    });
+    return () => atras.remove();
+  }, [alTerminar]);
 
   // Primero la pareja y luego los dos rivales; tocar otra vez quita.
   function tocar(id) {
