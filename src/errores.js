@@ -2,6 +2,7 @@
 import { t } from './idioma';
 
 const MENSAJES = [
+  [/pullas\.texto|p_texto|column .?texto/i, 'Falta ejecutar supabase/fase7.sql en Supabase.'],
   [/leer_duelos|crear_duelo|responder_duelo|foto_en|guardar_foto|bucket not found/i, 'Falta ejecutar supabase/fase5-bloque4.sql en Supabase.'],
   [/public\.pullas|mandar_pulla/i, 'Falta ejecutar supabase/fase5-pullas.sql en Supabase.'],
   [/\.dias does not exist|elegir_duracion/i, 'Falta ejecutar supabase/fase5.sql en Supabase.'],

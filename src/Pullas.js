@@ -1,12 +1,12 @@
 // Lo que le dicen a quien va de último y los botones para decírselo.
 import { t } from './idioma';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, Vibration } from 'react-native';
 import { leerPullas, nombreDe } from './datos';
 import { mensajeDeError } from './errores';
 import { FRASES } from './frases';
 import { supabase } from './supabase';
-import { Aviso, Suave, Tarjeta, color, letra } from './ui';
+import { Aviso, Boton, Campo, Suave, Tarjeta, color, letra } from './ui';
 
 // `posiciones` cambia cada vez que se releen en vivo: las frases se releen con ellas.
 export function usePullas(semanaId, posiciones) {
@@ -27,20 +27,34 @@ export function usePullas(semanaId, posiciones) {
     cargar();
   }, [cargar, posiciones]);
 
-  async function mandar(para, frase) {
-    const { error } = await supabase.rpc('mandar_pulla', { p_semana: semanaId, p_para: para, p_frase: frase });
+  async function mandar(para, frase, texto = null) {
+    const { error } = await supabase.rpc('mandar_pulla', { p_semana: semanaId, p_para: para, p_frase: frase, p_texto: texto });
     if (error) return setError(mensajeDeError(error));
     await cargar();
+    return true;
   }
 
   return { pullas, error, mandar };
 }
 
-export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuarioId }) {
+export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuarioId, alEnviar }) {
   const peor = Math.max(0, ...posiciones.map((p) => p.puesto));
   const ultimos = peor > 1 ? posiciones.filter((p) => p.puesto === peor) : [];
   const yoVoyDeUltimo = ultimos.some((p) => p.usuario_id === usuarioId);
   const nombre = (id) => nombreDe(grupo, id, usuarioId);
+  const [propia, setPropia] = useState('');
+
+  // Se anima solo si de verdad se guardó.
+  async function enviar(frase, texto) {
+    if (!(await mandar(ultimos[0].usuario_id, frase, texto))) return false;
+    Vibration.vibrate(70);
+    alEnviar(texto ?? t(FRASES[frase]));
+    return true;
+  }
+
+  async function mandarPropia() {
+    if (propia.trim() && (await enviar(0, propia.trim()))) setPropia('');
+  }
 
   return (
     <>
@@ -53,7 +67,7 @@ export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuar
               <Text style={estilos.quien}>
                 {nombre(p.de_id)} → {nombre(p.para_id)}:{' '}
               </Text>
-              {t(FRASES[p.frase])}
+              {p.texto ?? t(FRASES[p.frase])}
             </Text>
           ))}
         </Tarjeta>
@@ -62,10 +76,12 @@ export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuar
         <Tarjeta>
           <Text style={estilos.titulo}>{t('Dile algo a {nombre}', { nombre: nombre(ultimos[0].usuario_id) })}</Text>
           {FRASES.map((frase, i) => (
-            <Pressable key={frase} accessibilityRole="button" onPress={() => mandar(ultimos[0].usuario_id, i)} style={estilos.opcion}>
+            <Pressable key={frase} accessibilityRole="button" onPress={() => enviar(i)} style={({ pressed }) => [estilos.opcion, pressed && estilos.tocada]}>
               <Text style={estilos.texto}>{t(frase)}</Text>
             </Pressable>
           ))}
+          <Campo etiqueta={t('O escribe la tuya')} value={propia} onChangeText={setPropia} maxLength={80} />
+          <Boton texto={t('Enviar burla')} onPress={mandarPropia} />
           <Suave style={{ fontSize: 13 }}>{t('Una al día: si tocas otra, la cambia.')}</Suave>
         </Tarjeta>
       )}
@@ -77,5 +93,6 @@ const estilos = StyleSheet.create({
   titulo: { fontFamily: letra.negra, fontSize: 17, color: color.texto },
   texto: { fontFamily: letra.fuerte, fontSize: 15, color: color.texto },
   quien: { fontFamily: letra.negra },
+  tocada: { backgroundColor: color.coral, transform: [{ scale: 0.96 }] },
   opcion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14, backgroundColor: color.fondo },
 });

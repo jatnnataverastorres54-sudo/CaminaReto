@@ -69,3 +69,7 @@ Ejecuta `fase5-bloque4.sql` una sola vez (retos 2 contra 2 y foto del castigo; c
 ## Fase final
 
 Ejecuta `fase6.sql` una sola vez.
+
+## Burlas personalizadas
+
+Ejecuta `fase7.sql` una sola vez.

@@ -195,7 +195,7 @@ export function medallas(semanas, filas, usuarioId) {
 }
 
 // Cada burla se reconoce por quién la mandó, el día y la frase.
-export const marcaDePulla = (p) => `${p.de_id}:${p.fecha}:${p.frase}`;
+export const marcaDePulla = (p) => `${p.de_id}:${p.fecha}:${p.frase}${p.texto ? `:${p.texto}` : ''}`;
 
 // La primera burla para ti que todavía no has visto en grande.
 export function pullaSinVer(pullas, usuarioId, vistas) {

@@ -46,6 +46,15 @@ const Paisaje = memo(function Paisaje({ carriles }) {
   );
 });
 
+// El globo aparece con un saltito cuando llega o cambia.
+function Aparece({ style, children }) {
+  const [tamano] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.spring(tamano, { toValue: 1, friction: 4, useNativeDriver: true }).start();
+  }, [tamano]);
+  return <Animated.View style={[style, { transform: [{ scale: tamano }] }]}>{children}</Animated.View>;
+}
+
 // Cada muñeco se desliza solo hasta su nuevo sitio cuando cambian los pasos o el orden.
 function Corriendo({ corredor, x, carril, fase, globo }) {
   const [sitio] = useState(() => new Animated.ValueXY({ x: 0, y: carril * CARRIL }));
@@ -62,10 +71,10 @@ function Corriendo({ corredor, x, carril, fase, globo }) {
     >
       {globo && (
         // A la derecha del muñeco; cerca de la meta se pone a la izquierda.
-        <View style={[estilos.globo, x > 700 ? { right: 112 } : { left: 112 }, globo.paraTi && estilos.globoMio]}>
+        <Aparece key={globo.texto} style={[estilos.globo, x > 700 ? { right: 112 } : { left: 112 }, globo.paraTi && estilos.globoMio]}>
           <Text style={[estilos.globoTitulo, globo.paraTi && { color: '#FFD45C' }]} numberOfLines={1}>{globo.titulo}</Text>
           <Text style={[estilos.globoTexto, globo.paraTi && { color: '#FFFFFF' }]} numberOfLines={3}>{globo.texto}</Text>
-        </View>
+        </Aparece>
       )}
       <Text style={estilos.cartel} numberOfLines={1}>
         {corredor.nombre} · {corredor.pasos}
@@ -76,7 +85,7 @@ function Corriendo({ corredor, x, carril, fase, globo }) {
 }
 
 // `corredores`: [{ id, nombre, pasos, avatar }] ya ordenados de primero a último.
-export default function Carrera({ corredores, globos = {}, enfocar }) {
+export default function Carrera({ corredores, globos = {}, enfocar, vez = 0 }) {
   const fase = useZancada();
   const pista = useRef(null);
   const yaSeMovio = useRef(false);
@@ -84,16 +93,16 @@ export default function Carrera({ corredores, globos = {}, enfocar }) {
   // Siempre en el mismo orden de dibujo, para que nadie salte al cambiar de puesto.
   const fijos = [...corredores].sort((a, b) => (a.id < b.id ? -1 : 1));
 
-  // Si tienes una burla, la pista se mueve hasta tu muñeco para que la veas.
+  // Si tienes una burla, la pista se mueve hasta quien te la mandó.
   const yo = corredores.find((c) => c.id === enfocar);
   const miSitio = yo ? Math.max(0, 90 + (990 * yo.pasos) / mayor - 100) : null;
-  const enfocado = useRef(false);
+  const enfocado = useRef(null);
   useEffect(() => {
-    if (miSitio === null || enfocado.current) return;
-    enfocado.current = true;
+    if (miSitio === null || enfocado.current === `${enfocar}-${vez}`) return;
+    enfocado.current = `${enfocar}-${vez}`;
     const espera = setTimeout(() => pista.current?.scrollTo({ x: miSitio, animated: true }), 600);
     return () => clearTimeout(espera);
-  }, [miSitio === null]);
+  }, [miSitio === null, enfocar, vez]);
 
   return (
     <ScrollView

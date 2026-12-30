@@ -1,7 +1,7 @@
 // La semana en curso: carrera o tabla, y el anuncio del resultado anterior.
 import { t } from '../idioma';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { diasQueQuedan } from '../calculos';
 import Carrera from '../Carrera';
@@ -13,6 +13,7 @@ import Pullas, { usePullas } from '../Pullas';
 import { Aviso, Boton, Opciones, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
 import Resultado from './Resultado';
 import Retar from './Retar';
+import Volando from '../Volando';
 
 export const MODOS = {
   ganador: 'lo escoge quien gane',
@@ -26,6 +27,20 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
   const [vista, setVista] = useState('carrera');
   const [anuncio, setAnuncio] = useState(null);
   const [retando, setRetando] = useState(false);
+  const [volando, setVolando] = useState(null); // la burla que va subiendo
+  const [enviadas, setEnviadas] = useState(0);
+  const pagina = useRef(null);
+
+  // Sube a la carrera para ver dónde queda la burla.
+  const alEnviar = (texto) => {
+    setVista('carrera');
+    setVolando(texto);
+    pagina.current?.scrollTo({ y: 0, animated: true });
+  };
+  const alLlegar = useCallback(() => {
+    setVolando(null);
+    setEnviadas((n) => n + 1);
+  }, []);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
@@ -93,31 +108,34 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     })) ?? [];
   const esperando = actual ? grupo.miembros.filter((m) => !actual.posiciones.some((p) => p.usuario_id === m.usuario_id)) : [];
   const quedan = actual ? diasQueQuedan(actual.semana.inicio, actual.semana.dias ?? 7, new Date()) : null;
-  // La burla más nueva de cada persona se queda sobre su muñeco.
+  // La burla más nueva de cada quien sale en el muñeco de quien la mandó.
   const globos = {};
   for (const p of frases.pullas) {
     const paraTi = p.para_id === usuarioId;
-    globos[p.para_id] ??= {
+    globos[p.de_id] ??= {
       paraTi,
-      titulo: `${paraTi ? t('Para ti') : t('Para {nombre}', { nombre: nombreDe(grupo, p.para_id, usuarioId) })} · ${t('de {nombre}', { nombre: nombreDe(grupo, p.de_id, usuarioId) })}`,
-      texto: t(FRASES[p.frase]),
+      titulo: `${paraTi ? t('Para ti') : t('Para {nombre}', { nombre: nombreDe(grupo, p.para_id, usuarioId) })}:`,
+      texto: p.texto ?? t(FRASES[p.frase]),
     };
   }
-  const mio = globos[usuarioId];
+  const mia = frases.pullas.find((p) => p.para_id === usuarioId);
   const ultimo = corredores.length ? corredores[corredores.length - 1].puesto : 0;
 
   return (
-    <Pantalla>
+    <View style={{ flex: 1 }}>
+    <Pantalla referencia={pagina}>
       {selector}
       <View style={estilos.encabezado}>
         <Titulo>{t('La carrera')}</Titulo>
         {actual && <Text style={estilos.quedan}>{quedan === 0 ? t('Último día') : t('Quedan {n} días', { n: quedan })}</Text>}
       </View>
       <Aviso>{error}</Aviso>
-      {mio && (
+      {mia && (
         <View style={estilos.paraTi}>
-          <Text style={estilos.paraTiTitulo}>💬 {mio.titulo}</Text>
-          <Text style={estilos.paraTiTexto}>{mio.texto}</Text>
+          <Text style={estilos.paraTiTitulo}>
+            💬 {t('Para ti')} · {t('de {nombre}', { nombre: nombreDe(grupo, mia.de_id, usuarioId) })}
+          </Text>
+          <Text style={estilos.paraTiTexto}>{mia.texto ?? t(FRASES[mia.frase])}</Text>
         </View>
       )}
 
@@ -125,7 +143,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
 
       {vista === 'carrera' && corredores.length > 0 && (
         <>
-          <Carrera key={grupo.id} corredores={corredores} globos={globos} enfocar={mio ? usuarioId : null} />
+          <Carrera key={grupo.id} corredores={corredores} globos={globos} enfocar={enviadas ? usuarioId : (mia?.de_id ?? null)} vez={enviadas} />
           <Text style={estilos.vivo}>{t('● En vivo')}</Text>
           <Suave style={{ textAlign: 'center', fontSize: 14 }}>{t('Desliza con el dedo para ver a los demás')}</Suave>
         </>
@@ -158,7 +176,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       )}
 
       {actual && (
-        <Pullas {...frases} posiciones={actual.posiciones} grupo={grupo} usuarioId={usuarioId} />
+        <Pullas {...frases} posiciones={actual.posiciones} grupo={grupo} usuarioId={usuarioId} alEnviar={alEnviar} />
       )}
 
       <Duelos grupo={grupo} usuarioId={usuarioId} posiciones={actual?.posiciones} alRetar={() => setRetando(true)} />
@@ -171,6 +189,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       )}
       <Boton tipo="enlace" texto={t('Actualizar')} onPress={cargar} />
     </Pantalla>
+    {volando && <Volando texto={volando} alLlegar={alLlegar} />}
+    </View>
   );
 }
 

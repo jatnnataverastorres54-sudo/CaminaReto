@@ -61,7 +61,7 @@ export async function leerDuracion(grupoId) {
 // Las frases de un reto, las más nuevas primero.
 export async function leerPullas(semanaId) {
   return revisar(
-    await supabase.from('pullas').select('de_id, para_id, fecha, frase').eq('semana_id', semanaId).order('fecha', { ascending: false })
+    await supabase.from('pullas').select('de_id, para_id, fecha, frase, texto').eq('semana_id', semanaId).order('fecha', { ascending: false })
   );
 }
 

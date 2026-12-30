@@ -83,7 +83,7 @@ export default function Burla({ grupos, usuarioId, revisar, alResponder, alMostr
       <View style={estilos.fondo}>
         <Text style={estilos.aviso}>{t('¡TE HAN MANDADO UNA BURLA!')}</Text>
         <Text style={estilos.quien}>{t('{nombre} te dice:', { nombre: quien })}</Text>
-        <Globo texto={t(FRASES[pulla.frase])} />
+        <Globo texto={pulla.texto ?? t(FRASES[pulla.frase])} />
         <View style={estilos.centro}>
           <Muneco avatar={avatarDe(avatar, pulla.de_id)} />
         </View>

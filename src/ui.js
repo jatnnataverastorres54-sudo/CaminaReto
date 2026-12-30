@@ -42,10 +42,10 @@ export function Opciones({ opciones, valor, alElegir }) {
   );
 }
 
-export function Pantalla({ children }) {
+export function Pantalla({ children, referencia }) {
   return (
     <KeyboardAvoidingView style={estilos.pantalla} behavior="padding">
-      <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={referencia} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
     </KeyboardAvoidingView>
