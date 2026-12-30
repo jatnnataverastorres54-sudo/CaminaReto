@@ -6,6 +6,7 @@ import { diasQueQuedan } from '../calculos';
 import Carrera from '../Carrera';
 import { leerHistorial, leerSemana, nombreDe } from '../datos';
 import { mensajeDeError } from '../errores';
+import Pullas from '../Pullas';
 import { Aviso, Boton, Opciones, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
 import Resultado from './Resultado';
 
@@ -128,6 +129,10 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
         <Suave style={{ fontSize: 14 }}>
           Compiten desde el próximo reto: {esperando.map((m) => m.perfiles?.nombre).join(', ')}
         </Suave>
+      )}
+
+      {actual && (
+        <Pullas key={actual.semana.id} semanaId={actual.semana.id} posiciones={actual.posiciones} grupo={grupo} usuarioId={usuarioId} />
       )}
 
       {actual && (

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { resumen, rachaDeDias, mejorReto, medallas, circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
 import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
@@ -79,4 +79,16 @@ test('tarjeta de grupo: círculos y etiqueta', () => {
   assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: null }], 'yo').texto, 'Te toca pagar');
   assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: 'x' }], 'yo').texto, 'Vas 2.º');
   assert.equal(etiqueta([], [], 'yo').texto, 'Entras al próximo reto');
+});
+
+test('récords, rachas y medallas', () => {
+  const s = (ganador, perdedor, pasos, cumplida = null) => ({ inicio: '2026-12-28', dias: 7, ganador_id: ganador, perdedor_id: perdedor, cumplida_en: cumplida, resultados: [{ usuario_id: 'yo', pasos }, { usuario_id: 'b', pasos: 10 }] });
+  const semanas = [s('yo', 'b', 500), s('yo', 'b', 900), s('b', 'yo', 5, 'x'), s('yo', 'b', 100)];
+  assert.deepEqual(resumen(semanas, 'yo'), { ganados: 3, pagados: 1, racha: 2 });
+  assert.equal(mejorReto(semanas).pasos, 900);
+  assert.equal(mejorReto([]), null);
+  const filas = ['2026-12-29', '2026-12-30'].map((fecha) => ({ usuario_id: 'yo', fecha, pasos: 12000 }));
+  assert.equal(rachaDeDias(filas, 'yo', '2026-12-31'), 2);
+  assert.equal(rachaDeDias(filas, 'yo', '2027-01-01'), 0);
+  assert.deepEqual(medallas(semanas, filas, 'yo').filter((m) => m.lograda).map((m) => m.nombre), ['Primera victoria', '10,000 pasos en un día', 'Cumplió una invitación']);
 });

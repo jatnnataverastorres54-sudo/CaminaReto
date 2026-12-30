@@ -48,3 +48,7 @@ Ejecuta `fase4.sql` una sola vez en el SQL Editor, despues de `esquema.sql`.
 
 1. Ejecuta `fase5.sql` una sola vez, despues de `fase4.sql`.
 2. Ejecuta `fase5-pregunta.sql` una sola vez (recuperar la cuenta con pregunta de seguridad).
+
+## Bloque 3
+
+Ejecuta `fase5-pullas.sql` una sola vez.

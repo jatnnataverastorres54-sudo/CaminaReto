@@ -56,3 +56,19 @@ export async function leerMiAvatar(usuarioId) {
 export async function leerDuracion(grupoId) {
   return revisar(await supabase.from('grupos').select('dias').eq('id', grupoId).single()).dias;
 }
+
+// Las frases de un reto, las más nuevas primero.
+export async function leerPullas(semanaId) {
+  return revisar(
+    await supabase.from('pullas').select('de_id, para_id, fecha, frase').eq('semana_id', semanaId).order('fecha', { ascending: false })
+  );
+}
+
+// Los pasos por día del grupo en los últimos 90 días y el mejor día de todos.
+export async function leerDiasDelGrupo(ids, desde) {
+  const [recientes, mejor] = await Promise.all([
+    supabase.from('pasos_diarios').select('usuario_id, fecha, pasos').in('usuario_id', ids).gte('fecha', desde).order('fecha', { ascending: false }),
+    supabase.from('pasos_diarios').select('usuario_id, fecha, pasos').in('usuario_id', ids).order('pasos', { ascending: false }).limit(1),
+  ]);
+  return { recientes: revisar(recientes), mejorDia: revisar(mejor)[0] ?? null };
+}

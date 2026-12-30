@@ -1,5 +1,6 @@
 // Pasa los errores de Supabase a algo que se entienda.
 const MENSAJES = [
+  [/public\.pullas|mandar_pulla/i, 'Falta ejecutar supabase/fase5-pullas.sql en Supabase.'],
   [/\.dias does not exist|elegir_duracion/i, 'Falta ejecutar supabase/fase5.sql en Supabase.'],
   [/guardar_pregunta|preguntas_de|recuperar_clave/i, 'Falta ejecutar supabase/fase5-pregunta.sql en Supabase.'],
   [/different from the old/i, 'La contraseña nueva debe ser distinta de la anterior.'],

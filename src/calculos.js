@@ -131,3 +131,61 @@ export function etiqueta(posiciones, semanasCerradas, usuarioId) {
   if (!yo.pasos) return { texto: 'Sin pasos aún', tono: 'verde' };
   return { texto: `Vas ${yo.puesto}.º`, tono: yo.puesto === 1 ? 'dorado' : 'verde' };
 }
+
+// Ganados, pagados y racha de victorias. `semanas` viene de la más nueva a la más vieja.
+export function resumen(semanas, usuarioId) {
+  let racha = 0;
+  for (const s of semanas.filter((s) => s.resultados.some((r) => r.usuario_id === usuarioId))) {
+    if (s.ganador_id !== usuarioId) break;
+    racha++;
+  }
+  return {
+    ganados: semanas.filter((s) => s.ganador_id === usuarioId).length,
+    pagados: semanas.filter((s) => s.perdedor_id === usuarioId).length,
+    racha,
+  };
+}
+
+export const META_DIARIA = 5000;
+
+// Días seguidos llegando a la meta. Hoy no rompe la racha si todavía no has llegado.
+export function rachaDeDias(filas, usuarioId, hoy, meta = META_DIARIA) {
+  const logrados = new Set(filas.filter((f) => f.usuario_id === usuarioId && f.pasos >= meta).map((f) => f.fecha));
+  let dia = logrados.has(hoy) ? hoy : sumarDias(hoy, -1);
+  let cuenta = 0;
+  while (logrados.has(dia)) {
+    cuenta++;
+    dia = sumarDias(dia, -1);
+  }
+  return cuenta;
+}
+
+// El mayor total que alguien ha hecho en un reto del grupo.
+export function mejorReto(semanas) {
+  let mejor = null;
+  for (const s of semanas) {
+    for (const r of s.resultados) {
+      if (r.pasos > (mejor?.pasos ?? 0)) mejor = { usuario_id: r.usuario_id, pasos: r.pasos, inicio: s.inicio, dias: s.dias };
+    }
+  }
+  return mejor;
+}
+
+export function medallas(semanas, filas, usuarioId) {
+  const { ganados } = resumen(semanas, usuarioId);
+  // La mayor racha de victorias de la historia, no solo la actual.
+  let seguidas = 0;
+  let maximas = 0;
+  for (const s of semanas) {
+    seguidas = s.ganador_id === usuarioId ? seguidas + 1 : 0;
+    maximas = Math.max(maximas, seguidas);
+  }
+  return [
+    ['🥇', 'Primera victoria', ganados >= 1],
+    ['🔥', 'Tres retos seguidos', maximas >= 3],
+    ['👑', 'Cinco victorias', ganados >= 5],
+    ['🚶', '10,000 pasos en un día', filas.some((f) => f.usuario_id === usuarioId && f.pasos >= 10000)],
+    ['🚀', '20,000 pasos en un día', filas.some((f) => f.usuario_id === usuarioId && f.pasos >= 20000)],
+    ['🤝', 'Cumplió una invitación', semanas.some((s) => s.perdedor_id === usuarioId && s.cumplida_en)],
+  ].map(([icono, nombre, lograda]) => ({ icono, nombre, lograda }));
+}

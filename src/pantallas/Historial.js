@@ -5,11 +5,13 @@ import { rangoSemana } from '../calculos';
 import { leerHistorial, nombreDe } from '../datos';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
+import Records from './Records';
 import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, color, letra } from '../ui';
 
 export default function Historial({ usuarioId, grupo, selector }) {
   const [datos, setDatos] = useState(null);
   const [escrito, setEscrito] = useState('');
+  const [vista, setVista] = useState('retos');
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
@@ -39,10 +41,12 @@ export default function Historial({ usuarioId, grupo, selector }) {
   return (
     <Pantalla>
       {selector}
+      <Opciones opciones={[['retos', 'Retos'], ['records', 'Récords y medallas']]} valor={vista} alElegir={setVista} />
       <Aviso>{error}</Aviso>
-      {semanas?.length === 0 && <Suave>Todavía no ha terminado ningún reto. Cierran el lunes a las 12:00.</Suave>}
+      {vista === 'records' && semanas && <Records usuarioId={usuarioId} grupo={grupo} semanas={semanas} />}
+      {vista === 'retos' && semanas?.length === 0 && <Suave>Todavía no ha terminado ningún reto. Cierran el lunes a las 12:00.</Suave>}
 
-      {semanas?.map((s) => {
+      {vista === 'retos' && semanas?.map((s) => {
         const ideas = s.opciones_premio.map((o) => o.texto);
         const meTocaEscoger =
           !s.premio && ((s.modo === 'ganador' && s.ganador_id === usuarioId) || (s.modo === 'perdedor' && s.perdedor_id === usuarioId));
