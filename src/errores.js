@@ -1,0 +1,16 @@
+// Pasa los errores de Supabase a algo que se entienda.
+const MENSAJES = [
+  [/invalid login credentials/i, 'El correo o la contraseña no coinciden.'],
+  [/already registered/i, 'Ese correo ya tiene cuenta. Entra con él.'],
+  [/password should be at least/i, 'La contraseña es muy corta.'],
+  [/invalid.*email|email.*invalid/i, 'Ese correo no es válido.'],
+  [/email not confirmed/i, 'La cuenta está sin confirmar. Avisa a quien administra la app.'],
+  [/email.*(disabled|not enabled)|signups? (are )?(disabled|not allowed)/i, 'El registro está apagado en el servidor.'],
+  [/rate limit/i, 'Demasiados intentos. Espera un rato y vuelve a probar.'],
+  [/network|fetch/i, 'No hay conexión. Revisa tu internet.'],
+];
+
+export function mensajeDeError(error) {
+  const texto = error?.message ?? String(error);
+  return MENSAJES.find(([patron]) => patron.test(texto))?.[1] ?? texto;
+}

@@ -1,7 +1,14 @@
-# CaminaReto — Fase 0: prueba de pasos
+# CaminaReto
 
-Una sola pantalla que muestra tus pasos de hoy y de la semana (lunes a domingo).
-Todavía no hay cuentas, grupos ni Supabase.
+Fase 2: cuentas, broma de bienvenida, grupos con código y la prueba de pasos.
+La base de datos está en `supabase/`. La tabla de posiciones y los premios llegan en las fases 3 y 4.
+
+## Cómo probar la fase 2
+
+- [ ] Crea una cuenta: sale la broma una sola vez.
+- [ ] Crea un grupo y comparte el código.
+- [ ] En otro teléfono, crea otra cuenta, únete con el código y comprueba que salen los dos nombres.
+- [ ] Cierra la app y ábrela: no debe pedir la contraseña ni repetir la broma.
 
 ## Qué hace cada archivo
 

@@ -1,94 +1,95 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+// Decide qué pantalla se ve: entrar, la broma (solo la primera vez) o la app.
+import {
+  Nunito_500Medium,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+  Nunito_900Black,
+  useFonts,
+} from '@expo-google-fonts/nunito';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
-import { FUENTE, leerSemana } from './src/pasos';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import Broma from './src/pantallas/Broma';
+import Entrar from './src/pantallas/Entrar';
+import Grupos from './src/pantallas/Grupos';
+import Pasos from './src/pantallas/Pasos';
+import { supabase } from './src/supabase';
+import { color, letra } from './src/ui';
 
-const NOMBRES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const SECCIONES = [
+  { id: 'grupo', texto: 'Grupo' },
+  { id: 'pasos', texto: 'Mis pasos' },
+];
 
 export default function App() {
-  const [dias, setDias] = useState(null);
-  const [error, setError] = useState(null);
-  const [cargando, setCargando] = useState(true);
-  const ocupado = useRef(false);
-
-  const actualizar = useCallback(async (pedirPermiso) => {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    setCargando(true);
-    try {
-      setDias(await leerSemana({ pedirPermiso }));
-      setError(null);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      ocupado.current = false;
-      setCargando(false);
-    }
-  }, []);
+  const [letrasListas, errorDeLetras] = useFonts({ Nunito_500Medium, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+  const [sesion, setSesion] = useState(undefined); // undefined = todavía no se sabe
+  const [bromaVista, setBromaVista] = useState(undefined);
+  const [seccion, setSeccion] = useState('grupo');
+  const usuario = sesion?.user;
 
   useEffect(() => {
-    actualizar(true);
-    // Al volver a la app se vuelve a leer, sin pedir permiso otra vez.
-    const suscripcion = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') actualizar(false);
-    });
-    return () => suscripcion.remove();
-  }, [actualizar]);
+    supabase.auth.getSession().then(({ data }) => setSesion(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_evento, nueva) => setSesion(nueva));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
-  const hoy = dias?.[dias.length - 1];
-  const total = dias?.reduce((suma, d) => suma + d.pasos, 0) ?? 0;
-  const manuales = dias?.reduce((suma, d) => suma + d.manuales, 0) ?? 0;
+  // La broma se recuerda por cuenta en este teléfono.
+  useEffect(() => {
+    setBromaVista(undefined);
+    setSeccion('grupo');
+    if (!usuario?.id) return;
+    AsyncStorage.getItem(`broma:${usuario.id}`)
+      .then((valor) => setBromaVista(valor === 'si'))
+      .catch(() => setBromaVista(true));
+  }, [usuario?.id]);
+
+  const terminarBroma = () => {
+    setBromaVista(true);
+    AsyncStorage.setItem(`broma:${usuario.id}`, 'si').catch(() => {});
+  };
+
+  let contenido;
+  if ((!letrasListas && !errorDeLetras) || sesion === undefined || (sesion && bromaVista === undefined)) {
+    contenido = <ActivityIndicator size="large" color={color.verde} style={{ flex: 1 }} />;
+  } else if (!sesion) {
+    contenido = <Entrar />;
+  } else if (!bromaVista) {
+    contenido = <Broma nombre={usuario.user_metadata?.nombre ?? 'mi pana'} alTerminar={terminarBroma} />;
+  } else {
+    contenido = (
+      <>
+        {seccion === 'grupo' ? <Grupos usuarioId={usuario.id} /> : <Pasos />}
+        <View style={estilos.barra}>
+          {SECCIONES.map((s) => (
+            <Pressable
+              key={s.id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: s.id === seccion }}
+              onPress={() => setSeccion(s.id)}
+              style={[estilos.pestana, s.id === seccion && estilos.activa]}
+            >
+              <Text style={[estilos.textoPestana, s.id === seccion && { color: '#145234' }]}>{s.texto}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </>
+    );
+  }
 
   return (
-    <ScrollView style={estilos.pantalla} contentContainerStyle={estilos.contenido}>
+    <View style={estilos.fondo}>
       <StatusBar style="dark" />
-      <Text style={estilos.titulo}>CaminaReto</Text>
-      <Text style={estilos.suave}>Prueba de pasos · {FUENTE}</Text>
-
-      {error && <Text style={estilos.error}>{error}</Text>}
-
-      {dias && (
-        <>
-          <View style={estilos.tarjeta}>
-            <Text style={estilos.suave}>Hoy</Text>
-            <Text style={estilos.grande}>{hoy.pasos}</Text>
-            <Text style={estilos.suave}>Semana desde el lunes: {total}</Text>
-          </View>
-
-          <View style={estilos.tarjeta}>
-            {dias.map((d) => (
-              <View key={d.inicio.toISOString()} style={estilos.fila}>
-                <Text style={estilos.texto}>
-                  {NOMBRES[d.inicio.getDay()]} {d.inicio.getDate()}
-                </Text>
-                <Text style={estilos.texto}>{d.pasos}</Text>
-              </View>
-            ))}
-          </View>
-
-          {manuales > 0 && (
-            <Text style={estilos.suave}>No se contaron {manuales} pasos agregados a mano.</Text>
-          )}
-        </>
-      )}
-
-      <Pressable style={estilos.boton} onPress={() => actualizar(true)} disabled={cargando}>
-        <Text style={estilos.textoBoton}>{cargando ? 'Leyendo…' : 'Actualizar'}</Text>
-      </Pressable>
-    </ScrollView>
+      {contenido}
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: '#f4f6f8' },
-  contenido: { padding: 24, paddingTop: 72, gap: 16 },
-  titulo: { fontSize: 30, fontWeight: '700', color: '#17202a' },
-  suave: { fontSize: 15, color: '#5d6d7e' },
-  texto: { fontSize: 17, color: '#17202a' },
-  grande: { fontSize: 56, fontWeight: '800', color: '#1e8449' },
-  tarjeta: { backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 8 },
-  fila: { flexDirection: 'row', justifyContent: 'space-between' },
-  error: { fontSize: 16, color: '#b03a2e' },
-  boton: { backgroundColor: '#1e8449', borderRadius: 14, padding: 16, alignItems: 'center' },
-  textoBoton: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  fondo: { flex: 1, backgroundColor: color.fondo },
+  barra: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: '#FFFFFF', paddingTop: 10, paddingBottom: 28 },
+  pestana: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 999 },
+  activa: { backgroundColor: color.verdeClaro },
+  textoPestana: { fontFamily: letra.negra, fontSize: 15, color: color.suave },
 });
