@@ -44,6 +44,13 @@
           "photosPermission": "Pasly abre tus fotos para elegir la del castigo cumplido.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icono-aviso.png",
+          "color": "#1F7A4D"
+        }
       ]
     ],
     "icon": "./assets/icono.png"
