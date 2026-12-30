@@ -2,7 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { proximoDia, teAcabanDePasar, vanDelante } from './calculos';
+import { avisosDelReto, teAcabanDePasar, vanDelante } from './calculos';
 import { leerSemana, nombreDe } from './datos';
 
 const CANAL = 'reto';
@@ -11,23 +11,35 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-export async function prepararAvisos() {
+export async function prepararAvisos(grupos) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CANAL, { name: 'Reto', importance: Notifications.AndroidImportance.DEFAULT });
   }
   const permiso = await Notifications.requestPermissionsAsync();
   if (!permiso.granted) return;
 
-  // Se reprograman cada vez que se abre la app, para no duplicarlos.
+  // Se reprograman cada vez que cambian los grupos. Con el mismo identificador no se duplican,
+  // y si dos grupos terminan el mismo día sale un solo aviso.
+  const textos = {
+    ultimo: ['Último día del reto', 'Hoy se define quién invita. ¡A caminar!'],
+    resultado: ['Ya hay resultado', 'Abre Pasly para ver quién invita.'],
+  };
+  const pendientes = {};
+  for (const grupo of grupos) {
+    const { semana } = await leerSemana(grupo.id);
+    for (const aviso of avisosDelReto(semana.inicio, semana.dias ?? 7, new Date())) {
+      pendientes[`${aviso.tipo}-${aviso.fecha.getTime()}`] = aviso;
+    }
+  }
   await Notifications.cancelAllScheduledNotificationsAsync();
-  const programar = (title, body, date) =>
-    Notifications.scheduleNotificationAsync({
+  for (const [identifier, { tipo, fecha }] of Object.entries(pendientes)) {
+    const [title, body] = textos[tipo];
+    await Notifications.scheduleNotificationAsync({
+      identifier,
       content: { title, body },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CANAL },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fecha, channelId: CANAL },
     });
-  const ahora = new Date();
-  await programar('Último día del reto', 'Hoy se define quién invita. ¡A caminar!', proximoDia(ahora, 0, 10));
-  await programar('Ya hay resultado', 'Abre Pasly para ver quién invita.', proximoDia(ahora, 1, 13));
+  }
 }
 
 // Compara con la última vez que miraste y avisa si alguien te pasó.

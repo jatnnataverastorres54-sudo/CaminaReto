@@ -1,8 +1,8 @@
 // Cómo se decide el premio, las ideas de la semana y la votación.
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { proximoLunes } from '../calculos';
-import { leerModo, leerPremio, leerSemana } from '../datos';
+import { sumarDias } from '../calculos';
+import { leerDuracion, leerModo, leerPremio, leerSemana } from '../datos';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Tarjeta, color, letra } from '../ui';
@@ -17,8 +17,12 @@ export default function Premio({ usuarioId, grupo, selector }) {
   const cargar = useCallback(async () => {
     try {
       const { semana } = await leerSemana(grupo.id);
-      const [premio, proximo] = await Promise.all([leerPremio(semana.id), leerModo(grupo.id, proximoLunes(new Date()))]);
-      setDatos({ grupoId: grupo.id, semana, ...premio, proximo: proximo ?? semana.modo });
+      const [premio, proximo, duracion] = await Promise.all([
+        leerPremio(semana.id),
+        leerModo(grupo.id, sumarDias(semana.inicio, semana.dias ?? 7)),
+        leerDuracion(grupo.id),
+      ]);
+      setDatos({ grupoId: grupo.id, semana, ...premio, proximo: proximo ?? semana.modo, duracion });
       setError(null);
     } catch (e) {
       setError(mensajeDeError(e));
@@ -58,7 +62,7 @@ export default function Premio({ usuarioId, grupo, selector }) {
       {actual && (
         <>
           <Tarjeta>
-            <Text style={estilos.subtitulo}>Esta semana {MODOS[actual.semana.modo]}</Text>
+            <Text style={estilos.subtitulo}>En este reto {MODOS[actual.semana.modo]}</Text>
             {actual.opciones.length === 0 && <Suave style={{ fontSize: 14 }}>Todavía no hay ideas.</Suave>}
             {actual.opciones.map((o) => {
               const votos = actual.votos.filter((v) => v.opcion_id === o.id).length;
@@ -82,13 +86,19 @@ export default function Premio({ usuarioId, grupo, selector }) {
           </Tarjeta>
 
           <View style={{ gap: 10 }}>
-            <Text style={estilos.subtitulo}>Para la próxima semana</Text>
+            <Text style={estilos.subtitulo}>Para el próximo reto</Text>
             <Opciones
               opciones={[['ganador', 'Escoge quien gana'], ['ruleta', 'Ruleta'], ['votacion', 'Votación'], ['perdedor', 'Elige quien pierde']]}
               valor={actual.proximo}
               alElegir={(modo) => hacer(() => supabase.rpc('elegir_modo', { p_grupo: grupo.id, p_modo: modo }))}
             />
-            <Suave style={{ fontSize: 14 }}>Cualquiera del grupo puede cambiarlo antes del lunes.</Suave>
+            <Suave style={{ fontSize: 14 }}>Cómo se decide el premio.</Suave>
+            <Opciones
+              opciones={[[7, '1 semana'], [14, '2 semanas'], [28, '4 semanas']]}
+              valor={actual.duracion}
+              alElegir={(dias) => hacer(() => supabase.rpc('elegir_duracion', { p_grupo: grupo.id, p_dias: dias }))}
+            />
+            <Suave style={{ fontSize: 14 }}>Cuánto dura. Cualquiera del grupo puede cambiarlo antes de que empiece.</Suave>
           </View>
         </>
       )}

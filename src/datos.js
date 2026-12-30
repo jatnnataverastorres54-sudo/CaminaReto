@@ -40,7 +40,7 @@ export async function leerHistorial(grupoId) {
   return revisar(
     await supabase
       .from('semanas')
-      .select('id, inicio, modo, premio, ganador_id, perdedor_id, cumplida_en, cerrada_en, resultados (usuario_id, pasos, puesto), opciones_premio (texto)')
+      .select('id, inicio, dias, modo, premio, ganador_id, perdedor_id, cumplida_en, cerrada_en, resultados (usuario_id, pasos, puesto), opciones_premio (texto)')
       .eq('grupo_id', grupoId)
       .not('cerrada_en', 'is', null)
       .order('inicio', { ascending: false })
@@ -50,4 +50,9 @@ export async function leerHistorial(grupoId) {
 
 export async function leerMiAvatar(usuarioId) {
   return revisar(await supabase.from('perfiles').select('avatar').eq('id', usuarioId).single()).avatar;
+}
+
+// Cuánto durará el próximo reto del grupo, en días.
+export async function leerDuracion(grupoId) {
+  return revisar(await supabase.from('grupos').select('dias').eq('id', grupoId).single()).dias;
 }

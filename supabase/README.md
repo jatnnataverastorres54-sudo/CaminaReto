@@ -43,3 +43,8 @@ Entre amigos suele bastar.
 ## Fase 4
 
 Ejecuta `fase4.sql` una sola vez en el SQL Editor, despues de `esquema.sql`.
+
+## Bloque 2
+
+1. Ejecuta `fase5.sql` una sola vez, despues de `fase4.sql`.
+2. Recuperar contrasena: activa un SMTP propio y pon {{ .Token }} en la plantilla "Reset Password".

@@ -65,23 +65,38 @@ export function porGuardar(dias, guardados, usuarioId) {
     .filter((fila) => fila.pasos > (anterior.get(fila.fecha) ?? 0));
 }
 
-// Cuántos días faltan para que termine la semana (el domingo cuenta como 0).
-export function diasQueQuedan(ahora) {
-  return 6 - ((ahora.getDay() + 6) % 7);
+// Suma días a una fecha AAAA-MM-DD y devuelve otra igual.
+export function sumarDias(texto, dias) {
+  const [a, m, d] = texto.split('-').map(Number);
+  return fechaTexto(new Date(a, m - 1, d + dias));
+}
+
+// Cuántos días faltan para que termine un reto (su último día cuenta como 0).
+export function diasQueQuedan(inicio, dias, ahora) {
+  const [a, m, d] = inicio.split('-').map(Number);
+  const ultimo = new Date(a, m - 1, d + dias - 1);
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  return Math.max(0, Math.round((ultimo - hoy) / 86400000));
 }
 
 // "28 dic al 3 ene" a partir del lunes en formato AAAA-MM-DD.
-export function rangoSemana(inicio) {
+export function rangoSemana(inicio, dias = 7) {
   const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const [a, m, d] = inicio.split('-').map(Number);
-  const texto = (f) => `${f.getDate()} ${meses[f.getMonth()]}`;
-  return `${texto(new Date(a, m - 1, d))} al ${texto(new Date(a, m - 1, d + 6))}`;
+  const texto = (f) => {
+    const [, m, d] = f.split('-').map(Number);
+    return `${d} ${meses[m - 1]}`;
+  };
+  return `${texto(inicio)} al ${texto(sumarDias(inicio, dias - 1))}`;
 }
 
-// El lunes siguiente al de `ahora`, en formato AAAA-MM-DD.
-export function proximoLunes(ahora) {
-  const lunes = inicioDeSemana(ahora);
-  return fechaTexto(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 7));
+// Cuándo avisar de un reto: su último día a las 10:00 y, al día siguiente, el resultado a las 13:00.
+// Solo se devuelven los momentos que aún no han pasado.
+export function avisosDelReto(inicio, dias, ahora) {
+  const [a, m, d] = inicio.split('-').map(Number);
+  return [
+    { tipo: 'ultimo', fecha: new Date(a, m - 1, d + dias - 1, 10) },
+    { tipo: 'resultado', fecha: new Date(a, m - 1, d + dias, 13) },
+  ].filter((aviso) => aviso.fecha > ahora);
 }
 
 // Quiénes van delante de ti. Sirve para saber quién te acaba de pasar.
@@ -94,14 +109,6 @@ export function vanDelante(posiciones, usuarioId) {
 // La primera vez (`antes` es null) no se avisa de nadie.
 export function teAcabanDePasar(antes, ahora) {
   return antes ? ahora.filter((id) => !antes.includes(id)) : [];
-}
-
-// La próxima vez que sea ese día de la semana (0 = domingo) a esa hora.
-export function proximoDia(ahora, diaSemana, hora) {
-  const faltan = (diaSemana - ahora.getDay() + 7) % 7;
-  const fecha = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + faltan, hora);
-  if (fecha <= ahora) fecha.setDate(fecha.getDate() + 7);
-  return fecha;
 }
 
 // Los círculos de la tarjeta de un grupo: tú, otra persona y cuántos más.
@@ -119,7 +126,7 @@ export function etiqueta(posiciones, semanasCerradas, usuarioId) {
     return { texto: 'Te toca pagar', tono: 'coral' };
   }
   const yo = posiciones.find((p) => p.usuario_id === usuarioId);
-  if (!yo) return { texto: 'Empiezas el lunes', tono: 'verde' };
+  if (!yo) return { texto: 'Entras al próximo reto', tono: 'verde' };
   if (posiciones.length < 2) return { texto: 'Falta un rival', tono: 'verde' };
   if (!yo.pasos) return { texto: 'Sin pasos aún', tono: 'verde' };
   return { texto: `Vas ${yo.puesto}.º`, tono: yo.puesto === 1 ? 'dorado' : 'verde' };

@@ -27,7 +27,7 @@ export default function Resultado({ semana, grupo, usuarioId, alSeguir }) {
   return (
     <Pantalla>
       <View style={estilos.caja}>
-        <Text style={estilos.fecha}>Semana del {rangoSemana(semana.inicio)}</Text>
+        <Text style={estilos.fecha}>Reto del {rangoSemana(semana.inicio, semana.dias)}</Text>
         <Text style={estilos.titulo}>
           {!semana.ganador_id ? '¡Empate!' : semana.ganador_id === usuarioId ? '¡Ganaste!' : `¡Ganó ${nombre(semana.ganador_id)}!`}
         </Text>
@@ -36,7 +36,7 @@ export default function Resultado({ semana, grupo, usuarioId, alSeguir }) {
         <View style={estilos.tarjeta}>
           {semana.perdedor_id ? (
             <>
-              <Text style={estilos.invita}>Esta semana invita</Text>
+              <Text style={estilos.invita}>Esta vez invita</Text>
               <Text style={estilos.quien}>{nombre(semana.perdedor_id)}</Text>
               {semana.modo === 'ruleta' && semana.premio && opciones.length > 1 ? (
                 <Ruleta opciones={opciones} premio={semana.premio} />
@@ -45,7 +45,7 @@ export default function Resultado({ semana, grupo, usuarioId, alSeguir }) {
               )}
             </>
           ) : (
-            <Text style={estilos.premio}>Esta semana nadie paga.</Text>
+            <Text style={estilos.premio}>Esta vez nadie paga.</Text>
           )}
         </View>
         {mio && <Text style={estilos.fecha}>Quedaste {mio.puesto}.º con {mio.pasos} pasos.</Text>}

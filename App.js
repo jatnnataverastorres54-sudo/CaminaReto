@@ -17,6 +17,7 @@ import { leerGrupos, leerMiAvatar } from './src/datos';
 import { mensajeDeError } from './src/errores';
 import Avatar from './src/pantallas/Avatar';
 import Broma from './src/pantallas/Broma';
+import Clave from './src/pantallas/Clave';
 import Entrar from './src/pantallas/Entrar';
 import Gente from './src/pantallas/Gente';
 import Historial from './src/pantallas/Historial';
@@ -40,7 +41,7 @@ function Principal({ usuario }) {
   const [abierto, setAbierto] = useState(null); // id del grupo que se está viendo
   const [pestana, setPestana] = useState('reto');
   const [menu, setMenu] = useState(false);
-  const [viendoAvatar, setViendoAvatar] = useState(false);
+  const [ajuste, setAjuste] = useState(null); // 'avatar' o 'clave', abiertos desde el menú
   const [grupos, setGrupos] = useState(null);
   const [miAvatar, setMiAvatar] = useState(undefined);
   const [error, setError] = useState(null);
@@ -60,9 +61,10 @@ function Principal({ usuario }) {
     cargarGrupos();
   }, [cargarGrupos]);
 
+  // Los avisos se programan según cuándo termina el reto de cada grupo.
   useEffect(() => {
-    prepararAvisos().catch(() => {});
-  }, []);
+    if (grupos) prepararAvisos(grupos).catch(() => {});
+  }, [grupos]);
 
   // Con cada sincronización se revisa si alguien te pasó.
   useEffect(() => {
@@ -71,7 +73,7 @@ function Principal({ usuario }) {
 
   const volver = useCallback(() => {
     setAbierto(null);
-    setViendoAvatar(false);
+    setAjuste(null);
     cargarGrupos();
   }, [cargarGrupos]);
 
@@ -79,13 +81,13 @@ function Principal({ usuario }) {
 
   // El botón "atrás" de Android vuelve a Mis grupos en vez de cerrar la app.
   useEffect(() => {
-    if (!grupo && !viendoAvatar) return;
+    if (!grupo && !ajuste) return;
     const atras = BackHandler.addEventListener('hardwareBackPress', () => {
       volver();
       return true;
     });
     return () => atras.remove();
-  }, [grupo, viendoAvatar, volver]);
+  }, [grupo, ajuste, volver]);
 
   const cabecera = (titulo, debajo) => (
     <View style={{ gap: 12 }}>
@@ -98,7 +100,9 @@ function Principal({ usuario }) {
   );
 
   let contenido;
-  if (viendoAvatar) {
+  if (ajuste === 'clave') {
+    contenido = <Clave correo={usuario.email} encabezado={cabecera('Contraseña')} alTerminar={volver} />;
+  } else if (ajuste === 'avatar') {
     contenido =
       miAvatar === undefined ? (
         <Pantalla>
@@ -145,7 +149,7 @@ function Principal({ usuario }) {
   return (
     <>
       {contenido}
-      {!grupo && !viendoAvatar && (
+      {!grupo && !ajuste && (
         <View style={estilos.barra}>
           {SECCIONES.map(([id, texto]) => (
             <Pressable
@@ -172,7 +176,11 @@ function Principal({ usuario }) {
         usuarioId={usuarioId}
         alAvatar={() => {
           setMenu(false);
-          setViendoAvatar(true);
+          setAjuste('avatar');
+        }}
+        alClave={() => {
+          setMenu(false);
+          setAjuste('clave');
         }}
         alActualizar={() => {
           setMenu(false);

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Pantalla, Suave, Titulo } from '../ui';
+import Recuperar from './Recuperar';
 
 export default function Entrar() {
   const [nueva, setNueva] = useState(false);
@@ -12,6 +13,7 @@ export default function Entrar() {
   const [clave, setClave] = useState('');
   const [error, setError] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [olvido, setOlvido] = useState(false);
 
   async function enviar() {
     const email = correo.trim().toLowerCase();
@@ -28,6 +30,8 @@ export default function Entrar() {
     else if (!data.session) setError('La cuenta se creó, pero falta confirmarla. Avisa a quien administra la app.');
     setOcupado(false);
   }
+
+  if (olvido) return <Recuperar correoInicial={correo} volver={() => setOlvido(false)} />;
 
   return (
     <Pantalla>
@@ -59,7 +63,7 @@ export default function Entrar() {
           setError(null);
         }}
       />
-      {nueva && <Text style={{ textAlign: 'center', fontSize: 13, color: '#52635A' }}>Guarda tu contraseña: todavía no hay forma de recuperarla desde la app.</Text>}
+      {!nueva && <Boton tipo="enlace" texto="¿Olvidaste tu contraseña?" onPress={() => setOlvido(true)} />}
     </Pantalla>
   );
 }

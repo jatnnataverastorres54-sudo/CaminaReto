@@ -18,7 +18,7 @@ export default function Gente({ usuarioId, grupo, selector }) {
 
   const pasosDe = (id) => {
     if (!posiciones) return '';
-    return posiciones.find((p) => p.usuario_id === id)?.pasos ?? 'Empieza el lunes';
+    return posiciones.find((p) => p.usuario_id === id)?.pasos ?? 'Próximo reto';
   };
 
   return (

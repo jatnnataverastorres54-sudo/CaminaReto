@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, inicioDeSemana, porGuardar, proximoDia, proximoLunes, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
 import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
@@ -52,13 +52,15 @@ test('avisa solo de quien te acaba de pasar', () => {
   assert.deepEqual(teAcabanDePasar(['a'], ['a']), []);
 });
 
-test('fechas de la semana y de los avisos', () => {
-  assert.equal(diasQueQuedan(new Date(2026, 11, 28)), 6);
-  assert.equal(diasQueQuedan(new Date(2027, 0, 3)), 0);
+test('fechas de un reto y de sus avisos', () => {
+  assert.equal(diasQueQuedan('2026-12-28', 7, new Date(2026, 11, 28, 15)), 6);
+  assert.equal(diasQueQuedan('2026-12-28', 14, new Date(2027, 0, 3)), 7);
+  assert.equal(diasQueQuedan('2026-12-28', 7, new Date(2027, 0, 4)), 0);
+  assert.equal(sumarDias('2026-12-28', 28), '2027-01-25');
   assert.equal(rangoSemana('2026-12-28'), '28 dic al 3 ene');
-  assert.equal(proximoLunes(new Date(2026, 11, 30)), '2027-01-04');
-  assert.deepEqual(proximoDia(new Date(2027, 0, 3, 11), 0, 10), new Date(2027, 0, 10, 10));
-  assert.deepEqual(proximoDia(new Date(2027, 0, 3, 9), 0, 10), new Date(2027, 0, 3, 10));
+  assert.equal(rangoSemana('2026-12-28', 14), '28 dic al 10 ene');
+  assert.deepEqual(avisosDelReto('2026-12-28', 7, new Date(2026, 11, 30)).map((a) => a.fecha), [new Date(2027, 0, 3, 10), new Date(2027, 0, 4, 13)]);
+  assert.deepEqual(avisosDelReto('2026-12-28', 7, new Date(2027, 0, 3, 11)).map((a) => a.tipo), ['resultado']);
 });
 
 test('la zancada se repite y el avatar tiene valores por defecto', () => {
@@ -76,5 +78,5 @@ test('tarjeta de grupo: círculos y etiqueta', () => {
   assert.equal(etiqueta(tabla, [], 'yo').texto, 'Vas 2.º');
   assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: null }], 'yo').texto, 'Te toca pagar');
   assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: 'x' }], 'yo').texto, 'Vas 2.º');
-  assert.equal(etiqueta([], [], 'yo').texto, 'Empiezas el lunes');
+  assert.equal(etiqueta([], [], 'yo').texto, 'Entras al próximo reto');
 });

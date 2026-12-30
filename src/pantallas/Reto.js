@@ -82,7 +82,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       avatar: grupo.miembros.find((m) => m.usuario_id === p.usuario_id)?.perfiles?.avatar,
     })) ?? [];
   const esperando = actual ? grupo.miembros.filter((m) => !actual.posiciones.some((p) => p.usuario_id === m.usuario_id)) : [];
-  const quedan = diasQueQuedan(new Date());
+  const quedan = actual ? diasQueQuedan(actual.semana.inicio, actual.semana.dias ?? 7, new Date()) : null;
   const ultimo = corredores.length ? corredores[corredores.length - 1].puesto : 0;
 
   return (
@@ -90,7 +90,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       {selector}
       <View style={estilos.encabezado}>
         <Titulo>La carrera</Titulo>
-        <Text style={estilos.quedan}>{quedan === 0 ? 'Último día' : `Quedan ${quedan} días`}</Text>
+        {actual && <Text style={estilos.quedan}>{quedan === 0 ? 'Último día' : `Quedan ${quedan} días`}</Text>}
       </View>
       <Aviso>{error}</Aviso>
 
@@ -126,7 +126,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
 
       {esperando.length > 0 && (
         <Suave style={{ fontSize: 14 }}>
-          Compiten desde la próxima semana: {esperando.map((m) => m.perfiles?.nombre).join(', ')}
+          Compiten desde el próximo reto: {esperando.map((m) => m.perfiles?.nombre).join(', ')}
         </Suave>
       )}
 

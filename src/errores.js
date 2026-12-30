@@ -1,5 +1,9 @@
 // Pasa los errores de Supabase a algo que se entienda.
 const MENSAJES = [
+  [/\.dias does not exist|elegir_duracion/i, 'Falta ejecutar supabase/fase5.sql en Supabase.'],
+  [/token has expired|otp/i, 'Ese código no sirve o ya venció. Pide otro.'],
+  [/different from the old/i, 'La contraseña nueva debe ser distinta de la anterior.'],
+  [/error sending/i, 'No se pudo enviar el correo. Avisa a quien administra la app.'],
   [/avatar|asegurar_semana/i, 'Falta ejecutar supabase/fase4.sql en Supabase.'],
   [/invalid login credentials/i, 'El correo o la contraseña no coinciden.'],
   [/already registered/i, 'Ese correo ya tiene cuenta. Entra con él.'],

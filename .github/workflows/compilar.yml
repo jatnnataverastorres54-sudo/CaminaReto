@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Solo vale la versión más nueva: una compilación nueva cancela las anteriores.
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     name: APK de Android

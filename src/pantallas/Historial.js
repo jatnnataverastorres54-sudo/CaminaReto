@@ -40,7 +40,7 @@ export default function Historial({ usuarioId, grupo, selector }) {
     <Pantalla>
       {selector}
       <Aviso>{error}</Aviso>
-      {semanas?.length === 0 && <Suave>Todavía no ha cerrado ninguna semana. La primera cierra el lunes a las 12:00.</Suave>}
+      {semanas?.length === 0 && <Suave>Todavía no ha terminado ningún reto. Cierran el lunes a las 12:00.</Suave>}
 
       {semanas?.map((s) => {
         const ideas = s.opciones_premio.map((o) => o.texto);
@@ -55,7 +55,7 @@ export default function Historial({ usuarioId, grupo, selector }) {
                 : 'Empate: nadie paga'}
             </Text>
             <Text style={estilos.fecha}>
-              {rangoSemana(s.inicio)}
+              {rangoSemana(s.inicio, s.dias)}
               {s.cumplida_en ? ' · cumplida' : pendiente ? ' · pendiente' : ''}
             </Text>
 
