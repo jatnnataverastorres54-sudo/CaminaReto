@@ -8,9 +8,10 @@ import {
   useFonts,
 } from '@expo-google-fonts/nunito';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import BotonIcono from './src/iconos';
 import Burla from './src/Burla';
 import Menu from './src/Menu';
@@ -52,6 +53,20 @@ function Principal({ usuario, alIdioma }) {
   const [error, setError] = useState(null);
   const pasos = useSincronizacion(usuarioId);
   const [hayBurla, setHayBurla] = useState(false);
+  const [toques, setToques] = useState(0);
+
+  // Al volver a la app, o cuando llega o se toca un aviso, se buscan burlas y retos nuevos
+  // sin esperar a que se suban los pasos.
+  useEffect(() => {
+    const revisarYa = () => setToques((n) => n + 1);
+    const escuchas = [
+      AppState.addEventListener('change', (estado) => estado === 'active' && revisarYa()),
+      Notifications.addNotificationReceivedListener(revisarYa),
+      Notifications.addNotificationResponseReceivedListener(revisarYa),
+    ];
+    return () => escuchas.forEach((e) => e.remove());
+  }, []);
+  const revisar = `${pasos.guardado?.getTime()}-${toques}`;
 
   const cargarGrupos = useCallback(async () => {
     try {
@@ -183,7 +198,7 @@ function Principal({ usuario, alIdioma }) {
       <Burla
         grupos={grupos}
         usuarioId={usuarioId}
-        revisar={pasos.guardado}
+        revisar={revisar}
         alMostrar={setHayBurla}
         alResponder={(id) => {
           setAjuste(null);
@@ -195,7 +210,7 @@ function Principal({ usuario, alIdioma }) {
         <Retado
           grupos={grupos}
           usuarioId={usuarioId}
-          revisar={pasos.guardado}
+          revisar={revisar}
           alContestar={(id) => {
             setAjuste(null);
             setPestana('reto');
