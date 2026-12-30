@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "StepApp",
+    "name": "Pasly",
     "slug": "caminareto",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -23,7 +23,7 @@
       [
         "expo-sensors",
         {
-          "motionPermission": "StepApp usa el sensor de movimiento para contar tus pasos."
+          "motionPermission": "Pasly usa el sensor de movimiento para contar tus pasos."
         }
       ],
       "react-native-health-connect",

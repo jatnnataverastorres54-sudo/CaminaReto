@@ -27,7 +27,7 @@ export async function prepararAvisos() {
     });
   const ahora = new Date();
   await programar('Último día del reto', 'Hoy se define quién invita. ¡A caminar!', proximoDia(ahora, 0, 10));
-  await programar('Ya hay resultado', 'Abre StepApp para ver quién invita.', proximoDia(ahora, 1, 13));
+  await programar('Ya hay resultado', 'Abre Pasly para ver quién invita.', proximoDia(ahora, 1, 13));
 }
 
 // Compara con la última vez que miraste y avisa si alguien te pasó.

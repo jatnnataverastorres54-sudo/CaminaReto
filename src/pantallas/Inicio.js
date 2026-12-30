@@ -16,7 +16,7 @@ const TONOS = {
 const FONDOS = [color.verde, color.azul, color.suave];
 
 export const compartirCodigo = (grupo) =>
-  Share.share({ message: `Únete a mi grupo "${grupo.nombre}" en StepApp con el código ${grupo.codigo}` });
+  Share.share({ message: `Únete a mi grupo "${grupo.nombre}" en Pasly con el código ${grupo.codigo}` });
 
 // El panel de abajo para crear un grupo o unirse a uno. `tipo`: 'crear' o 'unirse'.
 function Hoja({ tipo, cerrar, alTerminar }) {
