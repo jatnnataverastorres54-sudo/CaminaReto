@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { mensajeDeError } from '../errores';
+import { PREGUNTAS } from '../preguntas';
 import { supabase } from '../supabase';
-import { Aviso, Boton, Campo, Pantalla, Suave, Titulo } from '../ui';
+import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Titulo } from '../ui';
 import Recuperar from './Recuperar';
 
 export default function Entrar() {
@@ -14,10 +15,13 @@ export default function Entrar() {
   const [error, setError] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [olvido, setOlvido] = useState(false);
+  const [pregunta, setPregunta] = useState(PREGUNTAS[0][0]);
+  const [respuesta, setRespuesta] = useState('');
 
   async function enviar() {
     const email = correo.trim().toLowerCase();
-    if (nueva && !nombre.trim()) return setError('Escribe tu nombre.');
+    if (nueva && !nombre.trim()) return setError('Escribe tu nombre de usuario.');
+    if (nueva && respuesta.trim().length < 2) return setError('Responde la pregunta de seguridad.');
     if (!email || clave.length < 8) return setError('Escribe tu correo y una contraseña de 8 caracteres o más.');
 
     setOcupado(true);
@@ -26,12 +30,16 @@ export default function Entrar() {
       ? await supabase.auth.signUp({ email, password: clave, options: { data: { nombre: nombre.trim() } } })
       : await supabase.auth.signInWithPassword({ email, password: clave });
     // Si todo va bien, App.js se entera de la sesión y cambia de pantalla.
+    if (nueva && data.session) {
+      const guardada = await supabase.rpc('guardar_pregunta', { p_pregunta: pregunta, p_respuesta: respuesta });
+      if (guardada.error) Alert.alert('No se guardó tu pregunta', 'Ponla luego desde el menú.');
+    }
     if (error) setError(mensajeDeError(error));
     else if (!data.session) setError('La cuenta se creó, pero falta confirmarla. Avisa a quien administra la app.');
     setOcupado(false);
   }
 
-  if (olvido) return <Recuperar correoInicial={correo} volver={() => setOlvido(false)} />;
+  if (olvido) return <Recuperar volver={() => setOlvido(false)} />;
 
   return (
     <Pantalla>
@@ -49,9 +57,17 @@ export default function Entrar() {
         <Suave style={{ textAlign: 'center' }}>Camina, compite y que el último invite.</Suave>
       </View>
 
-      {nueva && <Campo etiqueta="Tu nombre" value={nombre} onChangeText={setNombre} maxLength={30} placeholder="Como te conocen" />}
+      {nueva && <Campo etiqueta="Nombre de usuario" value={nombre} onChangeText={setNombre} maxLength={30} placeholder="Como te conocen" />}
       <Campo etiqueta="Correo" value={correo} onChangeText={setCorreo} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="tucorreo@ejemplo.com" />
       <Campo etiqueta="Contraseña" value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder="Mínimo 8 caracteres" />
+      {nueva && (
+        <>
+          <Suave>Pregunta de seguridad, por si olvidas la contraseña:</Suave>
+          <Opciones opciones={PREGUNTAS} valor={pregunta} alElegir={setPregunta} />
+          <Suave>{pregunta}</Suave>
+          <Campo etiqueta="Respuesta" value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
+        </>
+      )}
       <Aviso>{error}</Aviso>
 
       <Boton texto={nueva ? 'Crear cuenta' : 'Entrar'} onPress={enviar} ocupado={ocupado} />

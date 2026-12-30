@@ -12,7 +12,7 @@ function Opcion({ texto, onPress, salida }) {
   );
 }
 
-export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alClave, alActualizar, alSalir }) {
+export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alClave, alPregunta, alActualizar, alSalir }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={cerrar} statusBarTranslucent>
       <View style={estilos.fondo}>
@@ -31,6 +31,7 @@ export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioI
           </View>
           <Opcion texto="Mi avatar" onPress={alAvatar} />
           <Opcion texto="Cambiar contraseña" onPress={alClave} />
+          <Opcion texto="Pregunta de seguridad" onPress={alPregunta} />
           <Opcion texto="Actualizar" onPress={alActualizar} />
           <View style={{ flex: 1 }} />
           <Opcion texto="Cerrar sesión" onPress={alSalir} salida />

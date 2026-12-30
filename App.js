@@ -23,6 +23,7 @@ import Gente from './src/pantallas/Gente';
 import Historial from './src/pantallas/Historial';
 import Inicio from './src/pantallas/Inicio';
 import Pasos from './src/pantallas/Pasos';
+import Pregunta from './src/pantallas/Pregunta';
 import Premio from './src/pantallas/Premio';
 import Reto from './src/pantallas/Reto';
 import { useSincronizacion } from './src/sincronizar';
@@ -41,7 +42,7 @@ function Principal({ usuario }) {
   const [abierto, setAbierto] = useState(null); // id del grupo que se está viendo
   const [pestana, setPestana] = useState('reto');
   const [menu, setMenu] = useState(false);
-  const [ajuste, setAjuste] = useState(null); // 'avatar' o 'clave', abiertos desde el menú
+  const [ajuste, setAjuste] = useState(null); // 'avatar', 'clave' o 'pregunta', abiertos desde el menú
   const [grupos, setGrupos] = useState(null);
   const [miAvatar, setMiAvatar] = useState(undefined);
   const [error, setError] = useState(null);
@@ -102,6 +103,8 @@ function Principal({ usuario }) {
   let contenido;
   if (ajuste === 'clave') {
     contenido = <Clave correo={usuario.email} encabezado={cabecera('Contraseña')} alTerminar={volver} />;
+  } else if (ajuste === 'pregunta') {
+    contenido = <Pregunta encabezado={cabecera('Pregunta')} alTerminar={volver} />;
   } else if (ajuste === 'avatar') {
     contenido =
       miAvatar === undefined ? (
@@ -181,6 +184,10 @@ function Principal({ usuario }) {
         alClave={() => {
           setMenu(false);
           setAjuste('clave');
+        }}
+        alPregunta={() => {
+          setMenu(false);
+          setAjuste('pregunta');
         }}
         alActualizar={() => {
           setMenu(false);

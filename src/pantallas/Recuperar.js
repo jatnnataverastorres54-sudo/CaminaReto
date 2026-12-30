@@ -1,62 +1,61 @@
-// Recuperar la contraseña: llega un código al correo y con él se pone una nueva.
+// Recuperar la cuenta: nombre de usuario, pregunta de seguridad y contraseña nueva.
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Pantalla, Suave, Titulo } from '../ui';
 
-export default function Recuperar({ correoInicial, volver }) {
-  const [correo, setCorreo] = useState(correoInicial);
-  const [enviado, setEnviado] = useState(false);
-  const [codigo, setCodigo] = useState('');
+export default function Recuperar({ volver }) {
+  const [usuario, setUsuario] = useState('');
+  const [preguntas, setPreguntas] = useState(null); // null = aún no se ha buscado
+  const [respuesta, setRespuesta] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState(null);
   const [ocupado, setOcupado] = useState(false);
-  const email = correo.trim().toLowerCase();
 
-  async function pedirCodigo() {
-    if (!email) return setError('Escribe tu correo.');
+  async function buscar() {
+    if (!usuario.trim()) return setError('Escribe tu nombre de usuario.');
     setOcupado(true);
     setError(null);
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    const { data, error } = await supabase.rpc('preguntas_de', { p_usuario: usuario });
     setOcupado(false);
     if (error) return setError(mensajeDeError(error));
-    setEnviado(true);
+    if (!data.length) return setError('No hay una cuenta con ese nombre y pregunta de seguridad.');
+    setPreguntas(data);
   }
 
   async function cambiar() {
-    if (!codigo.trim()) return setError('Escribe el código que llegó al correo.');
-    if (clave.length < 8) return setError('La contraseña nueva necesita 8 caracteres o más.');
+    if (!respuesta.trim()) return setError('Escribe la respuesta.');
+    if (clave.length < 8) return setError('La contraseña necesita 8 caracteres o más.');
     setOcupado(true);
     setError(null);
-    const { error } = await supabase.auth.verifyOtp({ email, token: codigo.trim(), type: 'recovery' });
-    if (error) {
+    const { data: correo, error } = await supabase.rpc('recuperar_clave', { p_usuario: usuario, p_respuesta: respuesta, p_nueva: clave });
+    if (error || !correo) {
       setOcupado(false);
-      return setError(mensajeDeError(error));
+      return setError(error ? mensajeDeError(error) : 'La respuesta no es esa. Tras 5 fallos hay que esperar una hora.');
     }
-    // Con el código ya se abre la sesión y esta pantalla se cierra: si algo falla, se avisa aparte.
-    const cambio = await supabase.auth.updateUser({ password: clave });
-    if (cambio.error) Alert.alert('La contraseña no cambió', mensajeDeError(cambio.error));
+    // Con la contraseña puesta se entra directo; App.js cambia de pantalla solo.
+    const entrada = await supabase.auth.signInWithPassword({ email: correo, password: clave });
+    if (entrada.error) {
+      setOcupado(false);
+      return setError(mensajeDeError(entrada.error));
+    }
+    Alert.alert('Listo', `Tu cuenta es ${correo} y ya tiene la contraseña que escribiste.`);
   }
 
   return (
     <Pantalla>
-      <Titulo>Recuperar contraseña</Titulo>
-      <Suave>
-        {enviado
-          ? `Si ${email} tiene cuenta, le llegará un código. Mira también en spam.`
-          : 'Te mandamos un código a tu correo.'}
-      </Suave>
-      <Campo etiqueta="Correo" value={correo} onChangeText={setCorreo} editable={!enviado} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
-      {enviado && (
+      <Titulo>Recuperar cuenta</Titulo>
+      <Campo etiqueta="Nombre de usuario" value={usuario} onChangeText={setUsuario} editable={!preguntas} autoCorrect={false} maxLength={30} />
+      {preguntas && (
         <>
-          <Campo etiqueta="Código" value={codigo} onChangeText={setCodigo} keyboardType="number-pad" maxLength={10} />
-          <Campo etiqueta="Contraseña nueva" value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder="Mínimo 8 caracteres" />
+          {preguntas.length > 1 ? <Suave>Responde la tuya: {preguntas.join(' / ')}</Suave> : <Suave>{preguntas[0]}</Suave>}
+          <Campo etiqueta="Respuesta" value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
+          <Campo etiqueta="Contraseña" value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder="Nueva, o la misma de antes" />
         </>
       )}
       <Aviso>{error}</Aviso>
-      <Boton texto={enviado ? 'Cambiar contraseña' : 'Enviarme el código'} onPress={enviado ? cambiar : pedirCodigo} ocupado={ocupado} />
-      {enviado && <Boton tipo="enlace" texto="Enviar otro código" onPress={pedirCodigo} />}
+      <Boton texto={preguntas ? 'Guardar y entrar' : 'Continuar'} onPress={preguntas ? cambiar : buscar} ocupado={ocupado} />
       <Boton tipo="enlace" texto="Volver" onPress={volver} />
     </Pantalla>
   );
