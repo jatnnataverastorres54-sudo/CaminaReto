@@ -9,36 +9,39 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import BotonIcono from './src/iconos';
+import Menu from './src/Menu';
 import { avisarSiTePasaron, prepararAvisos } from './src/avisos';
 import { leerGrupos, leerMiAvatar } from './src/datos';
 import { mensajeDeError } from './src/errores';
 import Avatar from './src/pantallas/Avatar';
 import Broma from './src/pantallas/Broma';
 import Entrar from './src/pantallas/Entrar';
-import Grupos from './src/pantallas/Grupos';
+import Gente from './src/pantallas/Gente';
 import Historial from './src/pantallas/Historial';
+import Inicio from './src/pantallas/Inicio';
 import Pasos from './src/pantallas/Pasos';
 import Premio from './src/pantallas/Premio';
 import Reto from './src/pantallas/Reto';
 import { useSincronizacion } from './src/sincronizar';
 import { supabase } from './src/supabase';
-import { Aviso, Boton, Opciones, Pantalla, Suave, color, letra } from './src/ui';
+import { Aviso, Opciones, Pantalla, color, letra } from './src/ui';
 
-const SECCIONES = [
-  { id: 'reto', texto: 'Reto' },
-  { id: 'premio', texto: 'Premio' },
-  { id: 'historial', texto: 'Historial' },
-  { id: 'grupo', texto: 'Grupo' },
-  { id: 'yo', texto: 'Yo' },
-];
+const PESTANAS_GRUPO = [['reto', 'Reto'], ['premio', 'Premio'], ['historial', 'Historial'], ['gente', 'Gente']];
+const PANTALLAS_GRUPO = { reto: Reto, premio: Premio, historial: Historial, gente: Gente };
+const SECCIONES = [['grupos', 'Grupos'], ['pasos', 'Mis pasos']];
 
-// La app ya dentro: sincroniza los pasos y cambia entre pestañas.
-function Principal({ usuarioId }) {
-  const [seccion, setSeccion] = useState('reto');
+// La app ya dentro. Abajo: Grupos y Mis pasos. Al abrir un grupo se ven sus pestañas.
+function Principal({ usuario }) {
+  const usuarioId = usuario.id;
+  const nombre = usuario.user_metadata?.nombre ?? '';
+  const [seccion, setSeccion] = useState('grupos');
+  const [abierto, setAbierto] = useState(null); // id del grupo que se está viendo
+  const [pestana, setPestana] = useState('reto');
+  const [menu, setMenu] = useState(false);
+  const [viendoAvatar, setViendoAvatar] = useState(false);
   const [grupos, setGrupos] = useState(null);
-  const [elegido, setElegido] = useState(null);
-  const [enYo, setEnYo] = useState('avatar');
   const [miAvatar, setMiAvatar] = useState(undefined);
   const [error, setError] = useState(null);
   const pasos = useSincronizacion(usuarioId);
@@ -53,10 +56,9 @@ function Principal({ usuarioId }) {
     }
   }, [usuarioId]);
 
-  // Se vuelve a leer al cambiar de pestaña, por si entraste o saliste de un grupo.
   useEffect(() => {
     cargarGrupos();
-  }, [cargarGrupos, seccion]);
+  }, [cargarGrupos]);
 
   useEffect(() => {
     prepararAvisos().catch(() => {});
@@ -67,48 +69,118 @@ function Principal({ usuarioId }) {
     if (grupos?.length) avisarSiTePasaron(grupos, usuarioId).catch(() => {});
   }, [pasos.guardado, grupos, usuarioId]);
 
-  const grupo = grupos?.find((g) => g.id === elegido) ?? grupos?.[0];
-  const selector =
-    grupos?.length > 1 ? <Opciones opciones={grupos.map((g) => [g.id, g.nombre])} valor={grupo.id} alElegir={setElegido} /> : null;
+  const volver = useCallback(() => {
+    setAbierto(null);
+    setViendoAvatar(false);
+    cargarGrupos();
+  }, [cargarGrupos]);
 
-  const conGrupo = (Vista, extra) => {
-    if (grupo) return <Vista key={grupo.id} usuarioId={usuarioId} grupo={grupo} selector={selector} {...extra} />;
-    return (
-      <Pantalla>
-        <Aviso>{error}</Aviso>
-        {grupos && <Suave>Primero crea un grupo o únete a uno.</Suave>}
-        <Boton texto="Ir a Grupo" onPress={() => setSeccion('grupo')} />
-      </Pantalla>
-    );
-  };
+  const grupo = grupos?.find((g) => g.id === abierto);
 
-  const elegirEnYo = <Opciones opciones={[['avatar', 'Mi avatar'], ['pasos', 'Mis pasos']]} valor={enYo} alElegir={setEnYo} />;
+  // El botón "atrás" de Android vuelve a Mis grupos en vez de cerrar la app.
+  useEffect(() => {
+    if (!grupo && !viendoAvatar) return;
+    const atras = BackHandler.addEventListener('hardwareBackPress', () => {
+      volver();
+      return true;
+    });
+    return () => atras.remove();
+  }, [grupo, viendoAvatar, volver]);
+
+  const cabecera = (titulo, debajo) => (
+    <View style={{ gap: 12 }}>
+      <View style={estilos.cabecera}>
+        <BotonIcono icono="atras" etiqueta="Volver a mis grupos" onPress={volver} />
+        <Text style={estilos.titulo} numberOfLines={1}>{titulo}</Text>
+      </View>
+      {debajo}
+    </View>
+  );
 
   let contenido;
-  if (seccion === 'reto') contenido = conGrupo(Reto, { guardado: pasos.guardado });
-  else if (seccion === 'premio') contenido = conGrupo(Premio);
-  else if (seccion === 'historial') contenido = conGrupo(Historial);
-  else if (seccion === 'grupo') contenido = <Grupos usuarioId={usuarioId} guardado={pasos.guardado} />;
-  else if (enYo === 'pasos') contenido = <Pasos {...pasos} encabezado={elegirEnYo} />;
-  else if (miAvatar === undefined) contenido = error ? <Pantalla>{elegirEnYo}<Aviso>{error}</Aviso></Pantalla> : <ActivityIndicator color={color.verde} style={{ flex: 1 }} />;
-  else contenido = <Avatar usuarioId={usuarioId} guardado={miAvatar} alGuardar={cargarGrupos} encabezado={elegirEnYo} />;
+  if (viendoAvatar) {
+    contenido =
+      miAvatar === undefined ? (
+        <Pantalla>
+          {cabecera('Mi avatar')}
+          <Aviso>{error}</Aviso>
+        </Pantalla>
+      ) : (
+        <Avatar
+          usuarioId={usuarioId}
+          guardado={miAvatar}
+          alGuardar={async () => volver()}
+          encabezado={cabecera('Mi avatar')}
+        />
+      );
+  } else if (grupo) {
+    const Vista = PANTALLAS_GRUPO[pestana];
+    contenido = (
+      <Vista
+        key={grupo.id}
+        usuarioId={usuarioId}
+        grupo={grupo}
+        guardado={pasos.guardado}
+        selector={cabecera(grupo.nombre, <Opciones opciones={PESTANAS_GRUPO} valor={pestana} alElegir={setPestana} />)}
+      />
+    );
+  } else if (seccion === 'pasos') {
+    contenido = <Pasos {...pasos} />;
+  } else {
+    contenido = (
+      <Inicio
+        usuarioId={usuarioId}
+        grupos={grupos}
+        error={error}
+        recargar={cargarGrupos}
+        abrirMenu={() => setMenu(true)}
+        abrirGrupo={(id) => {
+          setPestana('reto');
+          setAbierto(id);
+        }}
+      />
+    );
+  }
 
   return (
     <>
       {contenido}
-      <View style={estilos.barra}>
-        {SECCIONES.map((s) => (
-          <Pressable
-            key={s.id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: s.id === seccion }}
-            onPress={() => setSeccion(s.id)}
-            style={[estilos.pestana, s.id === seccion && estilos.activa]}
-          >
-            <Text style={[estilos.textoPestana, s.id === seccion && { color: '#145234' }]}>{s.texto}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {!grupo && !viendoAvatar && (
+        <View style={estilos.barra}>
+          {SECCIONES.map(([id, texto]) => (
+            <Pressable
+              key={id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: id === seccion }}
+              onPress={() => {
+                setSeccion(id);
+                if (id === 'grupos') cargarGrupos();
+              }}
+              style={[estilos.pestana, id === seccion && estilos.activa]}
+            >
+              <Text style={[estilos.textoPestana, id === seccion && { color: '#145234' }]}>{texto}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <Menu
+        visible={menu}
+        cerrar={() => setMenu(false)}
+        nombre={nombre}
+        correo={usuario.email}
+        avatar={miAvatar}
+        usuarioId={usuarioId}
+        alAvatar={() => {
+          setMenu(false);
+          setViendoAvatar(true);
+        }}
+        alActualizar={() => {
+          setMenu(false);
+          pasos.sincronizar(true);
+          cargarGrupos();
+        }}
+        alSalir={() => supabase.auth.signOut()}
+      />
     </>
   );
 }
@@ -148,7 +220,7 @@ export default function App() {
     contenido = <Broma nombre={usuario.user_metadata?.nombre ?? 'mi pana'} alTerminar={terminarBroma} />;
   } else {
     // key: al cambiar de cuenta empieza de cero.
-    contenido = <Principal key={usuario.id} usuarioId={usuario.id} />;
+    contenido = <Principal key={usuario.id} usuario={usuario} />;
   }
 
   return (
@@ -161,8 +233,10 @@ export default function App() {
 
 const estilos = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: color.fondo },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -12 },
+  titulo: { flex: 1, fontFamily: letra.negra, fontSize: 24, color: color.texto },
   barra: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: '#FFFFFF', paddingTop: 10, paddingBottom: 28 },
-  pestana: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 999 },
+  pestana: { minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 34, borderRadius: 999 },
   activa: { backgroundColor: color.verdeClaro },
   textoPestana: { fontFamily: letra.negra, fontSize: 15, color: color.suave },
 });

@@ -5,7 +5,7 @@ import { rangoSemana } from '../calculos';
 import { leerHistorial, nombreDe } from '../datos';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
-import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Titulo, color, letra } from '../ui';
+import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, color, letra } from '../ui';
 
 export default function Historial({ usuarioId, grupo, selector }) {
   const [datos, setDatos] = useState(null);
@@ -38,7 +38,6 @@ export default function Historial({ usuarioId, grupo, selector }) {
 
   return (
     <Pantalla>
-      <Titulo>Historial</Titulo>
       {selector}
       <Aviso>{error}</Aviso>
       {semanas?.length === 0 && <Suave>Todavía no ha cerrado ninguna semana. La primera cierra el lunes a las 12:00.</Suave>}

@@ -103,3 +103,24 @@ export function proximoDia(ahora, diaSemana, hora) {
   if (fecha <= ahora) fecha.setDate(fecha.getDate() + 7);
   return fecha;
 }
+
+// Los círculos de la tarjeta de un grupo: tú, otra persona y cuántos más.
+export function circulos(miembros, usuarioId) {
+  const otros = miembros.filter((m) => m.usuario_id !== usuarioId);
+  const lista = ['Tú'];
+  if (otros.length) lista.push((otros[0].perfiles?.nombre ?? '?').trim().charAt(0).toUpperCase() || '?');
+  if (otros.length > 1) lista.push(`+${otros.length - 1}`);
+  return lista;
+}
+
+// La etiqueta de la tarjeta: lo que debes pesa más que cómo vas.
+export function etiqueta(posiciones, semanasCerradas, usuarioId) {
+  if (semanasCerradas.some((s) => s.perdedor_id === usuarioId && !s.cumplida_en)) {
+    return { texto: 'Te toca pagar', tono: 'coral' };
+  }
+  const yo = posiciones.find((p) => p.usuario_id === usuarioId);
+  if (!yo) return { texto: 'Empiezas el lunes', tono: 'verde' };
+  if (posiciones.length < 2) return { texto: 'Falta un rival', tono: 'verde' };
+  if (!yo.pasos) return { texto: 'Sin pasos aún', tono: 'verde' };
+  return { texto: `Vas ${yo.puesto}.º`, tono: yo.puesto === 1 ? 'dorado' : 'verde' };
+}

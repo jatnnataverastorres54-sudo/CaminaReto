@@ -45,17 +45,36 @@ const Paisaje = memo(function Paisaje({ carriles }) {
   );
 });
 
+// Cada muñeco se desliza solo hasta su nuevo sitio cuando cambian los pasos o el orden.
+function Corriendo({ corredor, x, carril, fase }) {
+  const [sitio] = useState(() => new Animated.ValueXY({ x: 0, y: carril * CARRIL }));
+
+  useEffect(() => {
+    Animated.timing(sitio, { toValue: { x, y: carril * CARRIL }, duration: 2000, useNativeDriver: true }).start();
+  }, [sitio, x, carril]);
+
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={`${corredor.nombre}: ${corredor.pasos} pasos`}
+      style={[estilos.corredor, { transform: sitio.getTranslateTransform() }]}
+    >
+      <Text style={estilos.cartel} numberOfLines={1}>
+        {corredor.nombre} · {corredor.pasos}
+      </Text>
+      <Corredor avatar={avatarDe(corredor.avatar, corredor.id)} fase={fase} ancho={66} corona={carril === 0 && corredor.pasos > 0} />
+    </Animated.View>
+  );
+}
+
 // `corredores`: [{ id, nombre, pasos, avatar }] ya ordenados de primero a último.
 export default function Carrera({ corredores }) {
   const fase = useZancada();
   const pista = useRef(null);
   const yaSeMovio = useRef(false);
-  const [entrada] = useState(() => new Animated.Value(0));
   const mayor = Math.max(1, ...corredores.map((c) => c.pasos));
-
-  useEffect(() => {
-    Animated.timing(entrada, { toValue: 1, duration: 2200, useNativeDriver: true }).start();
-  }, [entrada]);
+  // Siempre en el mismo orden de dibujo, para que nadie salte al cambiar de puesto.
+  const fijos = [...corredores].sort((a, b) => (a.id < b.id ? -1 : 1));
 
   return (
     <ScrollView
@@ -72,26 +91,15 @@ export default function Carrera({ corredores }) {
     >
       <View style={{ width: ANCHO }}>
         <Paisaje carriles={corredores.length} />
-        {corredores.map((c, i) => {
-          const x = 90 + (990 * c.pasos) / mayor;
-          return (
-            <Animated.View
-              key={c.id}
-              accessible
-              accessibilityLabel={`${c.nombre}: ${c.pasos} pasos`}
-              style={[
-                estilos.corredor,
-                { left: x - 70, top: CIELO + i * CARRIL + 2 },
-                { transform: [{ translateX: entrada.interpolate({ inputRange: [0, 1], outputRange: [-x, 0] }) }] },
-              ]}
-            >
-              <Text style={estilos.cartel} numberOfLines={1}>
-                {c.nombre} · {c.pasos}
-              </Text>
-              <Corredor avatar={avatarDe(c.avatar, c.id)} fase={fase + i * 0.13} ancho={66} corona={i === 0 && c.pasos > 0} />
-            </Animated.View>
-          );
-        })}
+        {fijos.map((c, i) => (
+          <Corriendo
+            key={c.id}
+            corredor={c}
+            x={90 + (990 * c.pasos) / mayor - 70}
+            carril={corredores.findIndex((o) => o.id === c.id)}
+            fase={fase + i * 0.13}
+          />
+        ))}
       </View>
     </ScrollView>
   );
@@ -101,6 +109,6 @@ const estilos = StyleSheet.create({
   marco: { borderRadius: 20 },
   linea: { position: 'absolute', left: 0, width: ANCHO, height: 3, backgroundColor: '#F3D9C8' },
   meta: { position: 'absolute', right: 20, top: 0 },
-  corredor: { position: 'absolute', width: 140, alignItems: 'center' },
+  corredor: { position: 'absolute', left: 0, top: CIELO + 2, width: 140, alignItems: 'center' },
   cartel: { fontFamily: letra.negra, fontSize: 12, color: '#1C2B24', backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 8, overflow: 'hidden' },
 });

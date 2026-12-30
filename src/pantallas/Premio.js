@@ -5,7 +5,7 @@ import { proximoLunes } from '../calculos';
 import { leerModo, leerPremio, leerSemana } from '../datos';
 import { mensajeDeError } from '../errores';
 import { supabase } from '../supabase';
-import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Tarjeta, Titulo, color, letra } from '../ui';
+import { Aviso, Boton, Campo, Opciones, Pantalla, Suave, Tarjeta, color, letra } from '../ui';
 import { MODOS } from './Reto';
 
 export default function Premio({ usuarioId, grupo, selector }) {
@@ -52,7 +52,6 @@ export default function Premio({ usuarioId, grupo, selector }) {
 
   return (
     <Pantalla>
-      <Titulo>El premio</Titulo>
       {selector}
       <Aviso>{error}</Aviso>
 

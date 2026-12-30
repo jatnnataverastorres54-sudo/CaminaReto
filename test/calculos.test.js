@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diasASincronizar, diasDeLaSemana, diasQueQuedan, inicioDeSemana, porGuardar, proximoDia, proximoLunes, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, inicioDeSemana, porGuardar, proximoDia, proximoLunes, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
 import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
@@ -66,4 +66,15 @@ test('la zancada se repite y el avatar tiene valores por defecto', () => {
   assert.equal(angulos(0.5).muslo, 32);
   assert.equal(avatarDe({ piel: '#000' }, 'x').piel, '#000');
   assert.equal(avatarDe(null, 'x').peinado, 'corto');
+});
+
+test('tarjeta de grupo: círculos y etiqueta', () => {
+  const miembro = (id, nombre) => ({ usuario_id: id, perfiles: { nombre } });
+  assert.deepEqual(circulos([miembro('yo', 'Ana')], 'yo'), ['Tú']);
+  assert.deepEqual(circulos([miembro('a', 'miguel'), miembro('yo', 'Ana'), miembro('b', 'Luis'), miembro('c', 'Eva')], 'yo'), ['Tú', 'M', '+2']);
+  const tabla = [{ usuario_id: 'a', pasos: 9, puesto: 1 }, { usuario_id: 'yo', pasos: 5, puesto: 2 }];
+  assert.equal(etiqueta(tabla, [], 'yo').texto, 'Vas 2.º');
+  assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: null }], 'yo').texto, 'Te toca pagar');
+  assert.equal(etiqueta(tabla, [{ perdedor_id: 'yo', cumplida_en: 'x' }], 'yo').texto, 'Vas 2.º');
+  assert.equal(etiqueta([], [], 'yo').texto, 'Empiezas el lunes');
 });

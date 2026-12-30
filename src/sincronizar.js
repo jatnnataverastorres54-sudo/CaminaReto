@@ -31,10 +31,11 @@ export function useSincronizacion(usuarioId) {
   const ocupado = useRef(false);
 
   const sincronizar = useCallback(
-    async (pedirPermiso) => {
+    async (pedirPermiso, callado) => {
       if (ocupado.current) return;
       ocupado.current = true;
-      setCargando(true);
+      // En las subidas automáticas no se enseña "Un momento".
+      if (!callado) setCargando(true);
       try {
         const leidos = await leerDias({ dias: diasASincronizar(new Date()), pedirPermiso });
         const lunes = inicioDeSemana(new Date());
@@ -58,11 +59,18 @@ export function useSincronizacion(usuarioId) {
 
   useEffect(() => {
     sincronizar(true);
+    // Carrera en vivo: con la app abierta, los pasos se suben cada 30 segundos.
+    const reloj = setInterval(() => {
+      if (AppState.currentState === 'active') sincronizar(false, true);
+    }, 30000);
     // Al volver a la app se sincroniza otra vez, sin volver a pedir permiso.
     const suscripcion = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') sincronizar(false);
     });
-    return () => suscripcion.remove();
+    return () => {
+      clearInterval(reloj);
+      suscripcion.remove();
+    };
   }, [sincronizar]);
 
   return { dias, error, cargando, guardado, sincronizar };

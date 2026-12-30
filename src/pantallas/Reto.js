@@ -1,7 +1,7 @@
 // La semana en curso: carrera o tabla, y el anuncio del resultado anterior.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { diasQueQuedan } from '../calculos';
 import Carrera from '../Carrera';
 import { leerHistorial, leerSemana, nombreDe } from '../datos';
@@ -40,6 +40,24 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     cargar();
   }, [cargar, guardado]);
 
+  // En vivo: cada 10 segundos se vuelven a leer las posiciones.
+  useEffect(() => {
+    let vigente = true;
+    const reloj = setInterval(async () => {
+      if (AppState.currentState !== 'active') return;
+      try {
+        const actual = await leerSemana(grupo.id);
+        if (vigente) setDatos({ grupoId: grupo.id, ...actual });
+      } catch {
+        // Sin conexión: se queda lo último que se vio.
+      }
+    }, 10000);
+    return () => {
+      vigente = false;
+      clearInterval(reloj);
+    };
+  }, [grupo.id]);
+
   if (anuncio) {
     return (
       <Resultado
@@ -69,11 +87,11 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
 
   return (
     <Pantalla>
+      {selector}
       <View style={estilos.encabezado}>
         <Titulo>La carrera</Titulo>
         <Text style={estilos.quedan}>{quedan === 0 ? 'Último día' : `Quedan ${quedan} días`}</Text>
       </View>
-      {selector}
       <Aviso>{error}</Aviso>
 
       <Opciones opciones={[['carrera', 'Carrera'], ['tabla', 'Tabla']]} valor={vista} alElegir={setVista} />
@@ -81,6 +99,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
       {vista === 'carrera' && corredores.length > 0 && (
         <>
           <Carrera key={grupo.id} corredores={corredores} />
+          <Text style={estilos.vivo}>● En vivo</Text>
           <Suave style={{ textAlign: 'center', fontSize: 14 }}>Desliza con el dedo para ver a los demás</Suave>
         </>
       )}
@@ -129,5 +148,6 @@ const estilos = StyleSheet.create({
   mia: { borderColor: color.verde },
   puesto: { fontFamily: letra.negra, fontSize: 17, width: 26, color: color.suave },
   nombre: { fontFamily: letra.negra, fontSize: 17, color: color.texto },
+  vivo: { fontFamily: letra.negra, fontSize: 14, color: color.coralOscuro, textAlign: 'center' },
   nota: { fontFamily: letra.fuerte, fontSize: 13, color: color.doradoOscuro },
 });
