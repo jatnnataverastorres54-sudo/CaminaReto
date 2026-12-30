@@ -1,4 +1,5 @@
 // Quiénes están en el grupo y el código para invitar.
+import { t } from '../idioma';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { leerSemana } from '../datos';
@@ -18,7 +19,7 @@ export default function Gente({ usuarioId, grupo, selector }) {
 
   const pasosDe = (id) => {
     if (!posiciones) return '';
-    return posiciones.find((p) => p.usuario_id === id)?.pasos ?? 'Próximo reto';
+    return posiciones.find((p) => p.usuario_id === id)?.pasos ?? t('Próximo reto');
   };
 
   return (
@@ -26,16 +27,16 @@ export default function Gente({ usuarioId, grupo, selector }) {
       {selector}
       <Aviso>{error}</Aviso>
       <View style={estilos.invitar}>
-        <Text style={estilos.nota}>Código para invitar</Text>
+        <Text style={estilos.nota}>{t('Código para invitar')}</Text>
         <Text selectable style={estilos.codigo}>{grupo.codigo}</Text>
-        <Boton texto="Compartir código" onPress={() => compartirCodigo(grupo)} />
+        <Boton texto={t('Compartir código')} onPress={() => compartirCodigo(grupo)} />
       </View>
       <Tarjeta>
         {grupo.miembros.map((m) => (
           <View key={m.usuario_id} style={estilos.fila}>
             <Text style={estilos.texto}>
               {m.perfiles?.nombre}
-              {m.usuario_id === usuarioId ? ' (tú)' : ''}
+              {m.usuario_id === usuarioId ? ` ${t('(tú)')}` : ''}
             </Text>
             <Text style={estilos.texto}>{pasosDe(m.usuario_id)}</Text>
           </View>

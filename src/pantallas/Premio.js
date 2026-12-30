@@ -1,4 +1,5 @@
 // Cómo se decide el premio, las ideas de la semana y la votación.
+import { t } from '../idioma';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sumarDias } from '../calculos';
@@ -48,7 +49,7 @@ export default function Premio({ usuarioId, grupo, selector }) {
   const vota = actual?.semana.modo === 'votacion';
 
   const proponer = () => {
-    if (!idea.trim()) return setError('Escribe una idea, por ejemplo: un helado.');
+    if (!idea.trim()) return setError(t('Escribe una idea, por ejemplo: un helado.'));
     hacer(() => supabase.from('opciones_premio').insert({ semana_id: actual.semana.id, texto: idea.trim() }), () => setIdea(''));
   };
   const votar = (opcionId) =>
@@ -62,8 +63,8 @@ export default function Premio({ usuarioId, grupo, selector }) {
       {actual && (
         <>
           <Tarjeta>
-            <Text style={estilos.subtitulo}>En este reto {MODOS[actual.semana.modo]}</Text>
-            {actual.opciones.length === 0 && <Suave style={{ fontSize: 14 }}>Todavía no hay ideas.</Suave>}
+            <Text style={estilos.subtitulo}>{t('En este reto {modo}', { modo: t(MODOS[actual.semana.modo]) })}</Text>
+            {actual.opciones.length === 0 && <Suave style={{ fontSize: 14 }}>{t('Todavía no hay ideas.')}</Suave>}
             {actual.opciones.map((o) => {
               const votos = actual.votos.filter((v) => v.opcion_id === o.id).length;
               const mia = actual.votos.some((v) => v.opcion_id === o.id && v.usuario_id === usuarioId);
@@ -76,33 +77,33 @@ export default function Premio({ usuarioId, grupo, selector }) {
                   style={[estilos.idea, mia && estilos.votada]}
                 >
                   <Text style={estilos.texto}>{o.texto}</Text>
-                  {vota && <Text style={estilos.texto}>{votos} {votos === 1 ? 'voto' : 'votos'}</Text>}
+                  {vota && <Text style={estilos.texto}>{votos} {t(votos === 1 ? 'voto' : 'votos')}</Text>}
                 </Pressable>
               );
             })}
-            {vota && actual.opciones.length > 0 && <Suave style={{ fontSize: 14 }}>Toca una idea para votar.</Suave>}
-            <Campo etiqueta="Proponer una idea" value={idea} onChangeText={setIdea} maxLength={60} placeholder="Un helado" />
-            <Boton texto="Agregar" onPress={proponer} ocupado={ocupado} />
+            {vota && actual.opciones.length > 0 && <Suave style={{ fontSize: 14 }}>{t('Toca una idea para votar.')}</Suave>}
+            <Campo etiqueta={t('Proponer una idea')} value={idea} onChangeText={setIdea} maxLength={60} placeholder={t('Un helado')} />
+            <Boton texto={t('Agregar')} onPress={proponer} ocupado={ocupado} />
           </Tarjeta>
 
           <View style={{ gap: 10 }}>
-            <Text style={estilos.subtitulo}>Para el próximo reto</Text>
+            <Text style={estilos.subtitulo}>{t('Para el próximo reto')}</Text>
             <Opciones
-              opciones={[['ganador', 'Escoge quien gana'], ['ruleta', 'Ruleta'], ['votacion', 'Votación'], ['perdedor', 'Elige quien pierde']]}
+              opciones={[['ganador', t('Escoge quien gana')], ['ruleta', t('Ruleta')], ['votacion', t('Votación')], ['perdedor', t('Elige quien pierde')]]}
               valor={actual.proximo}
               alElegir={(modo) => hacer(() => supabase.rpc('elegir_modo', { p_grupo: grupo.id, p_modo: modo }))}
             />
-            <Suave style={{ fontSize: 14 }}>Cómo se decide el premio.</Suave>
+            <Suave style={{ fontSize: 14 }}>{t('Cómo se decide el premio.')}</Suave>
             <Opciones
-              opciones={[[7, '1 semana'], [14, '2 semanas'], [28, '4 semanas']]}
+              opciones={[[7, t('1 semana')], [14, t('2 semanas')], [28, t('4 semanas')]]}
               valor={actual.duracion}
               alElegir={(dias) => hacer(() => supabase.rpc('elegir_duracion', { p_grupo: grupo.id, p_dias: dias }))}
             />
-            <Suave style={{ fontSize: 14 }}>Cuánto dura. Cualquiera del grupo puede cambiarlo antes de que empiece.</Suave>
+            <Suave style={{ fontSize: 14 }}>{t('Cuánto dura. Cualquiera del grupo puede cambiarlo antes de que empiece.')}</Suave>
           </View>
         </>
       )}
-      <Boton tipo="enlace" texto="Actualizar" onPress={cargar} />
+      <Boton tipo="enlace" texto={t('Actualizar')} onPress={cargar} />
     </Pantalla>
   );
 }

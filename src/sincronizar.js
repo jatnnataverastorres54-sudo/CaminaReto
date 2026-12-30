@@ -1,4 +1,5 @@
 // Lee los pasos del teléfono y guarda en Supabase los días que hayan subido.
+import { t } from './idioma';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { diasASincronizar, fechaTexto, inicioDeSemana, porGuardar } from './calculos';
@@ -45,7 +46,7 @@ export function useSincronizacion(usuarioId) {
           await guardar(leidos, usuarioId);
           setGuardado(new Date());
         } catch (e) {
-          setError(`No se pudieron guardar tus pasos. ${mensajeDeError(e)}`);
+          setError(`${t('No se pudieron guardar tus pasos.')} ${mensajeDeError(e)}`);
         }
       } catch (e) {
         setError(e.message);

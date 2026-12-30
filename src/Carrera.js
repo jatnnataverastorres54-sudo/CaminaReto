@@ -1,4 +1,5 @@
 // La pista: cada quien avanza según sus pasos. Se desliza con el dedo.
+import { t } from './idioma';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
@@ -56,7 +57,7 @@ function Corriendo({ corredor, x, carril, fase, globo }) {
   return (
     <Animated.View
       accessible
-      accessibilityLabel={`${corredor.nombre}: ${corredor.pasos} pasos`}
+      accessibilityLabel={t('{nombre}: {pasos} pasos', { nombre: corredor.nombre, pasos: corredor.pasos })}
       style={[estilos.corredor, { transform: sitio.getTranslateTransform() }]}
     >
       {globo && (

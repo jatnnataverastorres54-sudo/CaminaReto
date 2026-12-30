@@ -56,3 +56,12 @@ Ejecuta `fase5-pullas.sql` una sola vez.
 ## Bloque 4
 
 Ejecuta `fase5-bloque4.sql` una sola vez (retos 2 contra 2 y foto del castigo; crea la carpeta privada `pruebas` en Storage).
+
+## Bloque 5: avisos con la app cerrada (Android)
+
+1. Ejecuta `fase5-avisos.sql` una sola vez.
+2. **Edge Functions** > **Deploy a new function** > **Via Editor**: nombre `avisar`, pega `functions/avisar/index.ts` y despliega.
+3. En los ajustes de esa función, apaga **Verify JWT**.
+4. En Firebase > **Configuración del proyecto** > **Cuentas de servicio** > **Generar nueva clave privada**.
+5. En Supabase > **Edge Functions** > **Secrets**: nombre `FIREBASE_SERVICE_ACCOUNT`, valor = todo el contenido de ese archivo.
+   Esa clave es secreta: no se sube a GitHub ni se comparte.

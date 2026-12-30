@@ -1,4 +1,5 @@
 // Lecturas de Supabase que comparten varias pantallas.
+import { t } from './idioma';
 import { supabase } from './supabase';
 
 const revisar = ({ data, error }) => {
@@ -13,8 +14,8 @@ export async function leerGrupos() {
 }
 
 export const nombreDe = (grupo, id, usuarioId) => {
-  if (id === usuarioId) return 'Tú';
-  return grupo.miembros.find((m) => m.usuario_id === id)?.perfiles?.nombre ?? 'Alguien que salió';
+  if (id === usuarioId) return t('Tú');
+  return grupo.miembros.find((m) => m.usuario_id === id)?.perfiles?.nombre ?? t('Alguien que salió');
 };
 
 export async function leerSemana(grupoId) {

@@ -1,8 +1,9 @@
 // Menú lateral.
+import { idioma, t } from './idioma';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { avatarDe } from './avatar';
 import Corredor from './Corredor';
-import { color, letra } from './ui';
+import { Opciones, color, letra } from './ui';
 
 function Opcion({ texto, onPress, salida }) {
   return (
@@ -12,7 +13,7 @@ function Opcion({ texto, onPress, salida }) {
   );
 }
 
-export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alClave, alPregunta, alActualizar, alSalir }) {
+export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alClave, alPregunta, alActualizar, alSalir, alIdioma }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={cerrar} statusBarTranslucent>
       <View style={estilos.fondo}>
@@ -29,14 +30,16 @@ export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioI
               <Text style={estilos.correo} numberOfLines={1}>{correo}</Text>
             </View>
           </View>
-          <Opcion texto="Mi avatar" onPress={alAvatar} />
-          <Opcion texto="Cambiar contraseña" onPress={alClave} />
-          <Opcion texto="Pregunta de seguridad" onPress={alPregunta} />
-          <Opcion texto="Actualizar" onPress={alActualizar} />
+          <Opcion texto={t('Mi avatar')} onPress={alAvatar} />
+          <Opcion texto={t('Cambiar contraseña')} onPress={alClave} />
+          <Opcion texto={t('Pregunta de seguridad')} onPress={alPregunta} />
+          <Opcion texto={t('Actualizar')} onPress={alActualizar} />
+          <Text style={estilos.correo}>{t('Idioma')}</Text>
+          <Opciones opciones={[['es', 'Español'], ['en', 'English']]} valor={idioma()} alElegir={alIdioma} />
           <View style={{ flex: 1 }} />
-          <Opcion texto="Cerrar sesión" onPress={alSalir} salida />
+          <Opcion texto={t('Cerrar sesión')} onPress={alSalir} salida />
         </View>
-        <Pressable accessibilityLabel="Cerrar menú" style={{ flex: 1 }} onPress={cerrar} />
+        <Pressable accessibilityLabel={t('Cerrar menú')} style={{ flex: 1 }} onPress={cerrar} />
       </View>
     </Modal>
   );

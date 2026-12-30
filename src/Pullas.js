@@ -1,4 +1,5 @@
 // Lo que le dicen a quien va de último y los botones para decírselo.
+import { t } from './idioma';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { leerPullas, nombreDe } from './datos';
@@ -46,26 +47,26 @@ export default function Pullas({ pullas, error, mandar, posiciones, grupo, usuar
       <Aviso>{error}</Aviso>
       {pullas.length > 0 && (
         <Tarjeta>
-          <Text style={estilos.titulo}>Lo que se dice</Text>
+          <Text style={estilos.titulo}>{t('Lo que se dice')}</Text>
           {pullas.slice(0, 5).map((p) => (
             <Text key={`${p.de_id}-${p.fecha}`} style={estilos.texto}>
               <Text style={estilos.quien}>
                 {nombre(p.de_id)} → {nombre(p.para_id)}:{' '}
               </Text>
-              {FRASES[p.frase]}
+              {t(FRASES[p.frase])}
             </Text>
           ))}
         </Tarjeta>
       )}
       {!yoVoyDeUltimo && ultimos.length > 0 && (
         <Tarjeta>
-          <Text style={estilos.titulo}>Dile algo a {nombre(ultimos[0].usuario_id)}</Text>
+          <Text style={estilos.titulo}>{t('Dile algo a {nombre}', { nombre: nombre(ultimos[0].usuario_id) })}</Text>
           {FRASES.map((frase, i) => (
             <Pressable key={frase} accessibilityRole="button" onPress={() => mandar(ultimos[0].usuario_id, i)} style={estilos.opcion}>
-              <Text style={estilos.texto}>{frase}</Text>
+              <Text style={estilos.texto}>{t(frase)}</Text>
             </Pressable>
           ))}
-          <Suave style={{ fontSize: 13 }}>Una al día: si tocas otra, la cambia.</Suave>
+          <Suave style={{ fontSize: 13 }}>{t('Una al día: si tocas otra, la cambia.')}</Suave>
         </Tarjeta>
       )}
     </>

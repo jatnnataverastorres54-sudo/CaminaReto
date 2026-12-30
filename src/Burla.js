@@ -1,4 +1,5 @@
 // La primera vez que ves una burla sale a pantalla completa. Después queda en la carrera.
+import { t } from './idioma';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
@@ -80,21 +81,21 @@ export default function Burla({ grupos, usuarioId, revisar, alResponder, alMostr
   return (
     <Modal animationType="fade" statusBarTranslucent onRequestClose={() => cerrar(false)}>
       <View style={estilos.fondo}>
-        <Text style={estilos.aviso}>¡TE HAN MANDADO UNA BURLA!</Text>
-        <Text style={estilos.quien}>{quien} te dice:</Text>
-        <Globo texto={FRASES[pulla.frase]} />
+        <Text style={estilos.aviso}>{t('¡TE HAN MANDADO UNA BURLA!')}</Text>
+        <Text style={estilos.quien}>{t('{nombre} te dice:', { nombre: quien })}</Text>
+        <Globo texto={t(FRASES[pulla.frase])} />
         <View style={estilos.centro}>
           <Muneco avatar={avatarDe(avatar, pulla.de_id)} />
         </View>
         <Text style={estilos.detalle}>
           {grupo.nombre}
-          {ventaja ? ` · vas de último por ${ventaja} pasos` : ''}
+          {ventaja ? ` · ${t('vas de último por {n} pasos', { n: ventaja })}` : ''}
         </Text>
         <Pressable accessibilityRole="button" onPress={() => cerrar(true)} style={estilos.boton}>
-          <Text style={estilos.textoBoton}>Ya verás 😤</Text>
+          <Text style={estilos.textoBoton}>{t('Ya verás 😤')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => cerrar(false)} style={estilos.cerrar}>
-          <Text style={estilos.textoCerrar}>Cerrar</Text>
+          <Text style={estilos.textoCerrar}>{t('Cerrar')}</Text>
         </Pressable>
       </View>
     </Modal>

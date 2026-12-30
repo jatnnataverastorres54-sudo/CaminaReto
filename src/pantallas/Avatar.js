@@ -1,3 +1,4 @@
+import { t } from '../idioma';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { avatarDe, OPCIONES } from '../avatar';
@@ -45,16 +46,16 @@ export default function Avatar({ usuarioId, guardado, alGuardar, encabezado }) {
       <Vista avatar={avatar} />
       {FILAS.map(([campo, titulo]) => (
         <View key={campo} style={{ gap: 8 }}>
-          <Text style={estilos.titulo}>{titulo}</Text>
+          <Text style={estilos.titulo}>{t(titulo)}</Text>
           {campo === 'peinado' || campo === 'cuerpo' ? (
-            <Opciones opciones={OPCIONES[campo]} valor={avatar[campo]} alElegir={(v) => elegir(campo, v)} />
+            <Opciones opciones={OPCIONES[campo].map(([valor, texto]) => [valor, t(texto)])} valor={avatar[campo]} alElegir={(v) => elegir(campo, v)} />
           ) : (
             <View style={estilos.circulos}>
               {OPCIONES[campo].map((valor, i) => (
                 <Pressable
                   key={valor}
                   accessibilityRole="button"
-                  accessibilityLabel={`${titulo}, opción ${i + 1}`}
+                  accessibilityLabel={t('{titulo}, opción {n}', { titulo: t(titulo), n: i + 1 })}
                   accessibilityState={{ selected: avatar[campo] === valor }}
                   onPress={() => elegir(campo, valor)}
                   style={[estilos.circulo, avatar[campo] === valor && { borderColor: color.verde }]}
@@ -67,8 +68,8 @@ export default function Avatar({ usuarioId, guardado, alGuardar, encabezado }) {
         </View>
       ))}
       <Aviso>{aviso}</Aviso>
-      <Boton texto="Guardar avatar" onPress={guardar} ocupado={ocupado} />
-      <Suave style={{ fontSize: 13, textAlign: 'center' }}>Tu grupo te verá así en la carrera.</Suave>
+      <Boton texto={t('Guardar avatar')} onPress={guardar} ocupado={ocupado} />
+      <Suave style={{ fontSize: 13, textAlign: 'center' }}>{t('Tu grupo te verá así en la carrera.')}</Suave>
     </Pantalla>
   );
 }

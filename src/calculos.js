@@ -1,4 +1,5 @@
 // Funciones sin nada del teléfono, para poder probarlas solas.
+import { idioma, t } from './idioma.js';
 
 export const METODO_MANUAL = 3; // valor de Health Connect para "agregado a mano"
 
@@ -81,12 +82,15 @@ export function diasQueQuedan(inicio, dias, ahora) {
 
 // "28 dic al 3 ene" a partir del lunes en formato AAAA-MM-DD.
 export function rangoSemana(inicio, dias = 7) {
-  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const en = idioma() === 'en';
+  const meses = en
+    ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const texto = (f) => {
     const [, m, d] = f.split('-').map(Number);
-    return `${d} ${meses[m - 1]}`;
+    return en ? `${meses[m - 1]} ${d}` : `${d} ${meses[m - 1]}`;
   };
-  return `${texto(inicio)} al ${texto(sumarDias(inicio, dias - 1))}`;
+  return t('{desde} al {hasta}', { desde: texto(inicio), hasta: texto(sumarDias(inicio, dias - 1)) });
 }
 
 // Cuándo avisar de un reto: su último día a las 10:00 y, al día siguiente, el resultado a las 13:00.
@@ -114,7 +118,7 @@ export function teAcabanDePasar(antes, ahora) {
 // Los círculos de la tarjeta de un grupo: tú, otra persona y cuántos más.
 export function circulos(miembros, usuarioId) {
   const otros = miembros.filter((m) => m.usuario_id !== usuarioId);
-  const lista = ['Tú'];
+  const lista = [t('Tú')];
   if (otros.length) lista.push((otros[0].perfiles?.nombre ?? '?').trim().charAt(0).toUpperCase() || '?');
   if (otros.length > 1) lista.push(`+${otros.length - 1}`);
   return lista;
@@ -123,13 +127,13 @@ export function circulos(miembros, usuarioId) {
 // La etiqueta de la tarjeta: lo que debes pesa más que cómo vas.
 export function etiqueta(posiciones, semanasCerradas, usuarioId) {
   if (semanasCerradas.some((s) => s.perdedor_id === usuarioId && !s.cumplida_en)) {
-    return { texto: 'Te toca pagar', tono: 'coral' };
+    return { texto: t('Te toca pagar'), tono: 'coral' };
   }
   const yo = posiciones.find((p) => p.usuario_id === usuarioId);
-  if (!yo) return { texto: 'Entras al próximo reto', tono: 'verde' };
-  if (posiciones.length < 2) return { texto: 'Falta un rival', tono: 'verde' };
-  if (!yo.pasos) return { texto: 'Sin pasos aún', tono: 'verde' };
-  return { texto: `Vas ${yo.puesto}.º`, tono: yo.puesto === 1 ? 'dorado' : 'verde' };
+  if (!yo) return { texto: t('Entras al próximo reto'), tono: 'verde' };
+  if (posiciones.length < 2) return { texto: t('Falta un rival'), tono: 'verde' };
+  if (!yo.pasos) return { texto: t('Sin pasos aún'), tono: 'verde' };
+  return { texto: t('Vas {puesto}.º', { puesto: yo.puesto }), tono: yo.puesto === 1 ? 'dorado' : 'verde' };
 }
 
 // Ganados, pagados y racha de victorias. `semanas` viene de la más nueva a la más vieja.

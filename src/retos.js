@@ -1,4 +1,5 @@
 // Retos 2 contra 2: leer, crear y contestar.
+import { t } from './idioma';
 import { nombreDe } from './datos';
 import { supabase } from './supabase';
 
@@ -18,7 +19,7 @@ export function equipo(grupo, ids, usuarioId) {
   return [...ids]
     .sort((a, b) => (b === usuarioId) - (a === usuarioId))
     .map((id) => nombreDe(grupo, id, usuarioId))
-    .join(' y ');
+    .join(t(' y '));
 }
 
 // ¿Falta que tú contestes este reto?

@@ -1,4 +1,5 @@
 // La foto que prueba que se cumplió el castigo.
+import { t } from './idioma';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
@@ -38,7 +39,7 @@ export default function Prueba({ semana, grupoId, puedeSubir, alSubir }) {
     setError(null);
     try {
       if (desdeCamara && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
-        return setError('Sin permiso de cámara. Puedes elegir una foto de la galería.');
+        return setError(t('Sin permiso de cámara. Puedes elegir una foto de la galería.'));
       }
       const elegida = desdeCamara ? await ImagePicker.launchCameraAsync(OPCIONES) : await ImagePicker.launchImageLibraryAsync(OPCIONES);
       if (elegida.canceled) return;
@@ -59,12 +60,12 @@ export default function Prueba({ semana, grupoId, puedeSubir, alSubir }) {
 
   return (
     <>
-      {url && <Image source={{ uri: url }} style={estilos.foto} accessibilityLabel="Foto del castigo cumplido" />}
+      {url && <Image source={{ uri: url }} style={estilos.foto} accessibilityLabel={t('Foto del castigo cumplido')} />}
       <Aviso>{error}</Aviso>
       {puedeSubir && (
         <>
-          <Boton tipo="borde" texto={semana.foto_en ? 'Cambiar con la cámara 📸' : 'Foto de la prueba 📸'} ocupado={ocupado} onPress={() => subir(true)} />
-          <Boton tipo="enlace" texto="Elegir de la galería" onPress={() => !ocupado && subir(false)} />
+          <Boton tipo="borde" texto={t(semana.foto_en ? 'Cambiar con la cámara 📸' : 'Foto de la prueba 📸')} ocupado={ocupado} onPress={() => subir(true)} />
+          <Boton tipo="enlace" texto={t('Elegir de la galería')} onPress={() => !ocupado && subir(false)} />
         </>
       )}
     </>

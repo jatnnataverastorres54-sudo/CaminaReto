@@ -1,3 +1,4 @@
+import { t } from '../idioma';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
@@ -20,9 +21,9 @@ export default function Entrar() {
 
   async function enviar() {
     const email = correo.trim().toLowerCase();
-    if (nueva && !nombre.trim()) return setError('Escribe tu nombre de usuario.');
-    if (nueva && respuesta.trim().length < 2) return setError('Responde la pregunta de seguridad.');
-    if (!email || clave.length < 8) return setError('Escribe tu correo y una contraseña de 8 caracteres o más.');
+    if (nueva && !nombre.trim()) return setError(t('Escribe tu nombre de usuario.'));
+    if (nueva && respuesta.trim().length < 2) return setError(t('Responde la pregunta de seguridad.'));
+    if (!email || clave.length < 8) return setError(t('Escribe tu correo y una contraseña de 8 caracteres o más.'));
 
     setOcupado(true);
     setError(null);
@@ -32,10 +33,10 @@ export default function Entrar() {
     // Si todo va bien, App.js se entera de la sesión y cambia de pantalla.
     if (nueva && data.session) {
       const guardada = await supabase.rpc('guardar_pregunta', { p_pregunta: pregunta, p_respuesta: respuesta });
-      if (guardada.error) Alert.alert('No se guardó tu pregunta', 'Ponla luego desde el menú.');
+      if (guardada.error) Alert.alert(t('No se guardó tu pregunta'), t('Ponla luego desde el menú.'));
     }
     if (error) setError(mensajeDeError(error));
-    else if (!data.session) setError('La cuenta se creó, pero falta confirmarla. Avisa a quien administra la app.');
+    else if (!data.session) setError(t('La cuenta se creó, pero falta confirmarla. Avisa a quien administra la app.'));
     setOcupado(false);
   }
 
@@ -54,32 +55,32 @@ export default function Entrar() {
       </View>
       <View>
         <Titulo style={{ textAlign: 'center', fontSize: 36 }}>Pasly</Titulo>
-        <Suave style={{ textAlign: 'center' }}>Camina, compite y que el último invite.</Suave>
+        <Suave style={{ textAlign: 'center' }}>{t('Camina, compite y que el último invite.')}</Suave>
       </View>
 
-      {nueva && <Campo etiqueta="Nombre de usuario" value={nombre} onChangeText={setNombre} maxLength={30} placeholder="Como te conocen" />}
-      <Campo etiqueta="Correo" value={correo} onChangeText={setCorreo} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="tucorreo@ejemplo.com" />
-      <Campo etiqueta="Contraseña" value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder="Mínimo 8 caracteres" />
+      {nueva && <Campo etiqueta={t('Nombre de usuario')} value={nombre} onChangeText={setNombre} maxLength={30} placeholder={t('Como te conocen')} />}
+      <Campo etiqueta={t('Correo')} value={correo} onChangeText={setCorreo} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder={t('tucorreo@ejemplo.com')} />
+      <Campo etiqueta={t('Contraseña')} value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder={t('Mínimo 8 caracteres')} />
       {nueva && (
         <>
-          <Suave>Pregunta de seguridad, por si olvidas la contraseña:</Suave>
-          <Opciones opciones={PREGUNTAS} valor={pregunta} alElegir={setPregunta} />
-          <Suave>{pregunta}</Suave>
-          <Campo etiqueta="Respuesta" value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
+          <Suave>{t('Pregunta de seguridad, por si olvidas la contraseña:')}</Suave>
+          <Opciones opciones={PREGUNTAS.map(([valor, corto]) => [valor, t(corto)])} valor={pregunta} alElegir={setPregunta} />
+          <Suave>{t(pregunta)}</Suave>
+          <Campo etiqueta={t('Respuesta')} value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
         </>
       )}
       <Aviso>{error}</Aviso>
 
-      <Boton texto={nueva ? 'Crear cuenta' : 'Entrar'} onPress={enviar} ocupado={ocupado} />
+      <Boton texto={t(nueva ? 'Crear cuenta' : 'Entrar')} onPress={enviar} ocupado={ocupado} />
       <Boton
         tipo="enlace"
-        texto={nueva ? 'Ya tengo cuenta' : '¿Primera vez? Crea tu cuenta'}
+        texto={t(nueva ? 'Ya tengo cuenta' : '¿Primera vez? Crea tu cuenta')}
         onPress={() => {
           setNueva(!nueva);
           setError(null);
         }}
       />
-      {!nueva && <Boton tipo="enlace" texto="¿Olvidaste tu contraseña?" onPress={() => setOlvido(true)} />}
+      {!nueva && <Boton tipo="enlace" texto={t('¿Olvidaste tu contraseña?')} onPress={() => setOlvido(true)} />}
     </Pantalla>
   );
 }

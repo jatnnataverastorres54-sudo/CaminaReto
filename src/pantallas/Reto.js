@@ -1,4 +1,5 @@
 // La semana en curso: carrera o tabla, y el anuncio del resultado anterior.
+import { t } from '../idioma';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
@@ -98,8 +99,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     const paraTi = p.para_id === usuarioId;
     globos[p.para_id] ??= {
       paraTi,
-      titulo: `${paraTi ? 'Para ti' : `Para ${nombreDe(grupo, p.para_id, usuarioId)}`} · de ${nombreDe(grupo, p.de_id, usuarioId)}`,
-      texto: FRASES[p.frase],
+      titulo: `${paraTi ? t('Para ti') : t('Para {nombre}', { nombre: nombreDe(grupo, p.para_id, usuarioId) })} · ${t('de {nombre}', { nombre: nombreDe(grupo, p.de_id, usuarioId) })}`,
+      texto: t(FRASES[p.frase]),
     };
   }
   const mio = globos[usuarioId];
@@ -109,8 +110,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
     <Pantalla>
       {selector}
       <View style={estilos.encabezado}>
-        <Titulo>La carrera</Titulo>
-        {actual && <Text style={estilos.quedan}>{quedan === 0 ? 'Último día' : `Quedan ${quedan} días`}</Text>}
+        <Titulo>{t('La carrera')}</Titulo>
+        {actual && <Text style={estilos.quedan}>{quedan === 0 ? t('Último día') : t('Quedan {n} días', { n: quedan })}</Text>}
       </View>
       <Aviso>{error}</Aviso>
       {mio && (
@@ -120,13 +121,13 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
         </View>
       )}
 
-      <Opciones opciones={[['carrera', 'Carrera'], ['tabla', 'Tabla']]} valor={vista} alElegir={setVista} />
+      <Opciones opciones={[['carrera', t('Carrera')], ['tabla', t('Tabla')]]} valor={vista} alElegir={setVista} />
 
       {vista === 'carrera' && corredores.length > 0 && (
         <>
           <Carrera key={grupo.id} corredores={corredores} globos={globos} enfocar={mio ? usuarioId : null} />
-          <Text style={estilos.vivo}>● En vivo</Text>
-          <Suave style={{ textAlign: 'center', fontSize: 14 }}>Desliza con el dedo para ver a los demás</Suave>
+          <Text style={estilos.vivo}>{t('● En vivo')}</Text>
+          <Suave style={{ textAlign: 'center', fontSize: 14 }}>{t('Desliza con el dedo para ver a los demás')}</Suave>
         </>
       )}
 
@@ -142,8 +143,8 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
               <Text style={estilos.puesto}>{c.puesto}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={estilos.nombre}>{c.nombre}</Text>
-                {primero && <Text style={estilos.nota}>Va ganando</Text>}
-                {paga && <Text style={[estilos.nota, { color: color.coralOscuro }]}>Por ahora paga</Text>}
+                {primero && <Text style={estilos.nota}>{t('Va ganando')}</Text>}
+                {paga && <Text style={[estilos.nota, { color: color.coralOscuro }]}>{t('Por ahora paga')}</Text>}
               </View>
               <Text style={estilos.nombre}>{c.pasos}</Text>
             </View>
@@ -152,7 +153,7 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
 
       {esperando.length > 0 && (
         <Suave style={{ fontSize: 14 }}>
-          Compiten desde el próximo reto: {esperando.map((m) => m.perfiles?.nombre).join(', ')}
+          {t('Compiten desde el próximo reto: {nombres}', { nombres: esperando.map((m) => m.perfiles?.nombre).join(', ') })}
         </Suave>
       )}
 
@@ -164,11 +165,11 @@ export default function Reto({ usuarioId, grupo, selector, guardado }) {
 
       {actual && (
         <Tarjeta>
-          <Text style={estilos.nombre}>Premio: {MODOS[actual.semana.modo]}</Text>
-          {corredores.length < 2 && <Suave style={{ fontSize: 14 }}>Hace falta al menos un rival para que alguien pague.</Suave>}
+          <Text style={estilos.nombre}>{t('Premio: {modo}', { modo: t(MODOS[actual.semana.modo]) })}</Text>
+          {corredores.length < 2 && <Suave style={{ fontSize: 14 }}>{t('Hace falta al menos un rival para que alguien pague.')}</Suave>}
         </Tarjeta>
       )}
-      <Boton tipo="enlace" texto="Actualizar" onPress={cargar} />
+      <Boton tipo="enlace" texto={t('Actualizar')} onPress={cargar} />
     </Pantalla>
   );
 }

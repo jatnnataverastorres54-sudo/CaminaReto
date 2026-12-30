@@ -1,4 +1,5 @@
 // Los retos 2 contra 2 del grupo, dentro de la pestaña Reto.
+import { t } from './idioma';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { nombreDe } from './datos';
@@ -40,9 +41,9 @@ export default function Duelos({ grupo, usuarioId, posiciones, alRetar }) {
         <Duelo key={d.id} duelo={d} grupo={grupo} usuarioId={usuarioId} responder={responder} />
       ))}
       {grupo.miembros.length >= 4 ? (
-        <Boton tipo="borde" texto="Retar 2 vs 2 ⚔️" onPress={alRetar} />
+        <Boton tipo="borde" texto={t('Retar 2 vs 2 ⚔️')} onPress={alRetar} />
       ) : (
-        <Suave style={{ fontSize: 14 }}>Con 4 personas en el grupo se pueden retar 2 contra 2.</Suave>
+        <Suave style={{ fontSize: 14 }}>{t('Con 4 personas en el grupo se pueden retar 2 contra 2.')}</Suave>
       )}
     </>
   );
@@ -70,15 +71,15 @@ function Duelo({ duelo, grupo, usuarioId, responder }) {
   );
 
   let nota;
-  if (estado === 'rechazado') nota = `🐔 ${nombreDe(grupo, duelo.rechazado_por, usuarioId)} dijo que no.`;
+  if (estado === 'rechazado') nota = `🐔 ${t('{nombre} dijo que no.', { nombre: nombreDe(grupo, duelo.rechazado_por, usuarioId) })}`;
   else if (estado === 'pendiente') {
     const faltan = jugadores.filter((id) => !duelo.aceptaron.includes(id));
-    nota = `Falta que acepte: ${faltan.map((id) => nombreDe(grupo, id, usuarioId)).join(', ')}`;
-  } else if (estado === 'manana') nota = 'Empieza mañana';
-  else if (estado === 'en_marcha') nota = quedan === 1 ? 'Último día' : `Quedan ${quedan} días`;
-  else if (estado === 'contando') nota = 'Terminó. El marcador se cierra a las 12:00.';
-  else if (totalA === totalB) nota = 'Empate: nadie paga';
-  else nota = `Ganaron ${totalA > totalB ? a : b}. Paga: ${totalA > totalB ? b : a}.`;
+    nota = t('Falta que acepte: {nombres}', { nombres: faltan.map((id) => nombreDe(grupo, id, usuarioId)).join(', ') });
+  } else if (estado === 'manana') nota = t('Empieza mañana');
+  else if (estado === 'en_marcha') nota = quedan === 1 ? t('Último día') : t('Quedan {n} días', { n: quedan });
+  else if (estado === 'contando') nota = t('Terminó. El marcador se cierra a las 12:00.');
+  else if (totalA === totalB) nota = t('Empate: nadie paga');
+  else nota = t('Ganaron {ganan}. Paga: {pagan}.', { ganan: totalA > totalB ? a : b, pagan: totalA > totalB ? b : a });
 
   return (
     <Tarjeta>
@@ -90,18 +91,18 @@ function Duelo({ duelo, grupo, usuarioId, responder }) {
         </>
       ) : (
         <Text style={estilos.equipo}>
-          {a} <Text style={{ color: color.coralOscuro }}>contra</Text> {b}
+          {a} <Text style={{ color: color.coralOscuro }}>{t('contra')}</Text> {b}
         </Text>
       )}
       <Text style={estilos.nota}>{nota}</Text>
       {teToca(duelo, usuarioId) && (
         <>
-          <Boton texto="Acepto 💪" onPress={() => responder(duelo.id, true)} />
-          <Boton tipo="enlace" texto="Me da miedo 🐔" onPress={() => responder(duelo.id, false)} />
+          <Boton texto={t('Acepto 💪')} onPress={() => responder(duelo.id, true)} />
+          <Boton tipo="enlace" texto={t('Me da miedo 🐔')} onPress={() => responder(duelo.id, false)} />
         </>
       )}
       {estado === 'pendiente' && jugadores[0] === usuarioId && (
-        <Boton tipo="enlace" texto="Cancelar reto" onPress={() => responder(duelo.id, false)} />
+        <Boton tipo="enlace" texto={t('Cancelar reto')} onPress={() => responder(duelo.id, false)} />
       )}
     </Tarjeta>
   );

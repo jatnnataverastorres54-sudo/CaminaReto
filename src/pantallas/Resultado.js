@@ -1,4 +1,5 @@
 // Anuncio de cómo terminó una semana.
+import { t } from '../idioma';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { rangoSemana } from '../calculos';
@@ -27,30 +28,30 @@ export default function Resultado({ semana, grupo, usuarioId, alSeguir }) {
   return (
     <Pantalla>
       <View style={estilos.caja}>
-        <Text style={estilos.fecha}>Reto del {rangoSemana(semana.inicio, semana.dias)}</Text>
+        <Text style={estilos.fecha}>{t('Reto del {fechas}', { fechas: rangoSemana(semana.inicio, semana.dias) })}</Text>
         <Text style={estilos.titulo}>
-          {!semana.ganador_id ? '¡Empate!' : semana.ganador_id === usuarioId ? '¡Ganaste!' : `¡Ganó ${nombre(semana.ganador_id)}!`}
+          {!semana.ganador_id ? t('¡Empate!') : semana.ganador_id === usuarioId ? t('¡Ganaste!') : t('¡Ganó {nombre}!', { nombre: nombre(semana.ganador_id) })}
         </Text>
-        {ganador && <Text style={estilos.pasos}>{ganador.pasos} pasos</Text>}
+        {ganador && <Text style={estilos.pasos}>{t('{n} pasos', { n: ganador.pasos })}</Text>}
 
         <View style={estilos.tarjeta}>
           {semana.perdedor_id ? (
             <>
-              <Text style={estilos.invita}>Esta vez invita</Text>
+              <Text style={estilos.invita}>{t('Esta vez invita')}</Text>
               <Text style={estilos.quien}>{nombre(semana.perdedor_id)}</Text>
               {semana.modo === 'ruleta' && semana.premio && opciones.length > 1 ? (
                 <Ruleta opciones={opciones} premio={semana.premio} />
               ) : (
-                <Text style={estilos.premio}>{semana.premio ?? 'Premio por escoger'}</Text>
+                <Text style={estilos.premio}>{semana.premio ?? t('Premio por escoger')}</Text>
               )}
             </>
           ) : (
-            <Text style={estilos.premio}>Esta vez nadie paga.</Text>
+            <Text style={estilos.premio}>{t('Esta vez nadie paga.')}</Text>
           )}
         </View>
-        {mio && <Text style={estilos.fecha}>Quedaste {mio.puesto}.º con {mio.pasos} pasos.</Text>}
+        {mio && <Text style={estilos.fecha}>{t('Quedaste {puesto}.º con {pasos} pasos.', { puesto: mio.puesto, pasos: mio.pasos })}</Text>}
       </View>
-      <Boton texto="Seguir" onPress={alSeguir} />
+      <Boton texto={t('Seguir')} onPress={alSeguir} />
     </Pantalla>
   );
 }

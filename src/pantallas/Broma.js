@@ -1,4 +1,5 @@
 // Broma de bienvenida: no cobra nada ni pide datos de pago.
+import { t } from '../idioma';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -39,11 +40,11 @@ export default function Broma({ nombre, alTerminar }) {
         <View style={estilos.centro}>
           <Cara triste={omitio} />
           <Titulo style={{ textAlign: 'center' }}>
-            {omitio ? `Diablo, qué tacaño tú eres, ${nombre}` : "Era relajando, muchacho, sigue pa'llá"}
+            {omitio ? t('Diablo, qué tacaño tú eres, {nombre}', { nombre }) : t("Era relajando, muchacho, sigue pa'llá")}
           </Titulo>
-          <Suave>{omitio ? 'Era una broma 😜' : 'No se te cobró nada.'}</Suave>
+          <Suave>{t(omitio ? 'Era una broma 😜' : 'No se te cobró nada.')}</Suave>
         </View>
-        <Boton texto="Seguir" onPress={alTerminar} />
+        <Boton texto={t('Seguir')} onPress={alTerminar} />
       </Pantalla>
     );
   }
@@ -51,8 +52,8 @@ export default function Broma({ nombre, alTerminar }) {
   return (
     <Pantalla>
       <View>
-        <Titulo style={{ textAlign: 'center' }}>Elige tu plan</Titulo>
-        <Suave style={{ textAlign: 'center' }}>Para seguir caminando como se debe</Suave>
+        <Titulo style={{ textAlign: 'center' }}>{t('Elige tu plan')}</Titulo>
+        <Suave style={{ textAlign: 'center' }}>{t('Para seguir caminando como se debe')}</Suave>
       </View>
       {PLANES.map((p) => (
         <Pressable
@@ -63,15 +64,15 @@ export default function Broma({ nombre, alTerminar }) {
           style={[estilos.plan, p.id === plan && estilos.elegido]}
         >
           <View style={{ flex: 1 }}>
-            <Text style={estilos.nombre}>{p.titulo}</Text>
-            <Suave style={{ fontSize: 14 }}>{p.detalle}</Suave>
+            <Text style={estilos.nombre}>{t(p.titulo)}</Text>
+            <Suave style={{ fontSize: 14 }}>{t(p.detalle)}</Suave>
           </View>
           <Text style={estilos.nombre}>{p.precio}</Text>
         </Pressable>
       ))}
       <View style={{ flex: 1 }} />
-      <Boton texto="Pagar" onPress={() => setPaso('pago')} />
-      <Boton tipo="enlace" texto="Omitir por ahora" onPress={() => setPaso('omitio')} />
+      <Boton texto={t('Pagar')} onPress={() => setPaso('pago')} />
+      <Boton tipo="enlace" texto={t('Omitir por ahora')} onPress={() => setPaso('omitio')} />
     </Pantalla>
   );
 }

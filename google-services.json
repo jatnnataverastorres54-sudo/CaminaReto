@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "694648254202",
+    "project_id": "pasly-5cf0a",
+    "storage_bucket": "pasly-5cf0a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:694648254202:android:055a0fba742e997c366343",
+        "android_client_info": {
+          "package_name": "com.caminareto.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7O0RAg1HVurCaIr2sNZ59s_WzbKx0Ydo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

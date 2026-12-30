@@ -1,4 +1,5 @@
 // Escoger pareja y rivales para un reto 2 contra 2.
+import { t } from '../idioma';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { mensajeDeError } from '../errores';
@@ -11,7 +12,7 @@ export default function Retar({ grupo, usuarioId, alTerminar }) {
   const [pareja, setPareja] = useState(null);
   const [rivales, setRivales] = useState([]);
   const [dias, setDias] = useState(3);
-  const [apuesta, setApuesta] = useState('Los helados 🍦');
+  const [apuesta, setApuesta] = useState(() => t('Los helados 🍦'));
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const listo = pareja && rivales.length === 2 && apuesta.trim();
@@ -25,7 +26,7 @@ export default function Retar({ grupo, usuarioId, alTerminar }) {
   }
 
   async function enviar() {
-    if (!listo) return setError('Escoge tu pareja, dos rivales y qué se apuesta.');
+    if (!listo) return setError(t('Escoge tu pareja, dos rivales y qué se apuesta.'));
     setOcupado(true);
     const { error } = await supabase.rpc('crear_duelo', {
       p_grupo: grupo.id,
@@ -42,8 +43,8 @@ export default function Retar({ grupo, usuarioId, alTerminar }) {
 
   return (
     <Pantalla>
-      <Titulo>Retar 2 vs 2</Titulo>
-      <Suave>{!pareja ? '1. Toca a tu pareja' : rivales.length < 2 ? '2. Toca a los dos rivales' : '¡Listo! Envía el reto'}</Suave>
+      <Titulo>{t('Retar 2 vs 2')}</Titulo>
+      <Suave>{t(!pareja ? '1. Toca a tu pareja' : rivales.length < 2 ? '2. Toca a los dos rivales' : '¡Listo! Envía el reto')}</Suave>
       {grupo.miembros
         .filter((m) => m.usuario_id !== usuarioId)
         .map((m) => {
@@ -58,16 +59,16 @@ export default function Retar({ grupo, usuarioId, alTerminar }) {
               style={[estilos.persona, mia && estilos.pareja, rival && estilos.rival]}
             >
               <Text style={estilos.nombre}>{m.perfiles?.nombre}</Text>
-              <Text style={[estilos.marca, rival && { color: color.coralOscuro }]}>{mia ? 'Mi pareja' : rival ? 'Rival' : ''}</Text>
+              <Text style={[estilos.marca, rival && { color: color.coralOscuro }]}>{mia ? t('Mi pareja') : rival ? t('Rival') : ''}</Text>
             </Pressable>
           );
         })}
-      <Text style={estilos.etiqueta}>¿Cuánto dura? (empieza al día siguiente de que acepten)</Text>
-      <Opciones opciones={DURACIONES} valor={dias} alElegir={setDias} />
-      <Campo etiqueta="¿Qué se apuesta?" value={apuesta} onChangeText={setApuesta} maxLength={60} />
+      <Text style={estilos.etiqueta}>{t('¿Cuánto dura? (empieza al día siguiente de que acepten)')}</Text>
+      <Opciones opciones={DURACIONES.map(([d, texto]) => [d, t(texto)])} valor={dias} alElegir={setDias} />
+      <Campo etiqueta={t('¿Qué se apuesta?')} value={apuesta} onChangeText={setApuesta} maxLength={60} />
       <Aviso>{error}</Aviso>
-      <Boton texto="Enviar reto ⚔️" ocupado={ocupado} onPress={enviar} />
-      <Boton tipo="enlace" texto="Volver" onPress={alTerminar} />
+      <Boton texto={t('Enviar reto ⚔️')} ocupado={ocupado} onPress={enviar} />
+      <Boton tipo="enlace" texto={t('Volver')} onPress={alTerminar} />
     </Pantalla>
   );
 }

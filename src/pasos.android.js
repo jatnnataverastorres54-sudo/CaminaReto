@@ -1,4 +1,5 @@
 // Android: Health Connect.
+import { t } from './idioma';
 import {
   SdkAvailabilityStatus,
   getGrantedPermissions,
@@ -16,7 +17,7 @@ const tienePasos = (permisos) =>
 
 export async function leerDias({ dias, pedirPermiso }) {
   if ((await getSdkStatus()) !== SdkAvailabilityStatus.SDK_AVAILABLE) {
-    throw new Error('Instala o actualiza Health Connect desde Play Store y vuelve a intentarlo.');
+    throw new Error(t('Instala o actualiza Health Connect desde Play Store y vuelve a intentarlo.'));
   }
   await initialize();
 
@@ -25,7 +26,7 @@ export async function leerDias({ dias, pedirPermiso }) {
     permisos = await requestPermission([{ accessType: 'read', recordType: 'Steps' }]);
   }
   if (!tienePasos(permisos)) {
-    throw new Error('Falta el permiso. Actívalo en Ajustes > Health Connect > Permisos de apps > Pasly.');
+    throw new Error(t('Falta el permiso. Actívalo en Ajustes > Health Connect > Permisos de apps > Pasly.'));
   }
 
   const registros = [];

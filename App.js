@@ -1,4 +1,5 @@
 // Decide qué pantalla se ve: entrar, la broma (solo la primera vez) o la app.
+import { idioma, ponerIdioma, t } from './src/idioma';
 import {
   Nunito_500Medium,
   Nunito_700Bold,
@@ -9,7 +10,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import BotonIcono from './src/iconos';
 import Burla from './src/Burla';
 import Menu from './src/Menu';
@@ -17,6 +18,7 @@ import Retado from './src/Retado';
 import { avisarSiTePasaron, prepararAvisos } from './src/avisos';
 import { leerGrupos, leerMiAvatar } from './src/datos';
 import { mensajeDeError } from './src/errores';
+import { olvidarTelefono, registrarTelefono } from './src/push';
 import Avatar from './src/pantallas/Avatar';
 import Broma from './src/pantallas/Broma';
 import Clave from './src/pantallas/Clave';
@@ -37,7 +39,7 @@ const PANTALLAS_GRUPO = { reto: Reto, premio: Premio, historial: Historial, gent
 const SECCIONES = [['grupos', 'Grupos'], ['pasos', 'Mis pasos']];
 
 // La app ya dentro. Abajo: Grupos y Mis pasos. Al abrir un grupo se ven sus pestañas.
-function Principal({ usuario }) {
+function Principal({ usuario, alIdioma }) {
   const usuarioId = usuario.id;
   const nombre = usuario.user_metadata?.nombre ?? '';
   const [seccion, setSeccion] = useState('grupos');
@@ -70,9 +72,14 @@ function Principal({ usuario }) {
     if (grupos) prepararAvisos(grupos).catch(() => {});
   }, [grupos]);
 
-  // Con cada sincronización se revisa si alguien te pasó.
+  // Android: con la app cerrada los avisos llegan por Firebase.
   useEffect(() => {
-    if (grupos?.length) avisarSiTePasaron(grupos, usuarioId).catch(() => {});
+    registrarTelefono().catch(() => {});
+  }, []);
+
+  // En iPhone, con cada sincronización se revisa si alguien te pasó.
+  useEffect(() => {
+    if (Platform.OS === 'ios' && grupos?.length) avisarSiTePasaron(grupos, usuarioId).catch(() => {});
   }, [pasos.guardado, grupos, usuarioId]);
 
   const volver = useCallback(() => {
@@ -96,7 +103,7 @@ function Principal({ usuario }) {
   const cabecera = (titulo, debajo) => (
     <View style={{ gap: 12 }}>
       <View style={estilos.cabecera}>
-        <BotonIcono icono="atras" etiqueta="Volver a mis grupos" onPress={volver} />
+        <BotonIcono icono="atras" etiqueta={t('Volver a mis grupos')} onPress={volver} />
         <Text style={estilos.titulo} numberOfLines={1}>{titulo}</Text>
       </View>
       {debajo}
@@ -105,14 +112,14 @@ function Principal({ usuario }) {
 
   let contenido;
   if (ajuste === 'clave') {
-    contenido = <Clave correo={usuario.email} encabezado={cabecera('Contraseña')} alTerminar={volver} />;
+    contenido = <Clave correo={usuario.email} encabezado={cabecera(t('Contraseña'))} alTerminar={volver} />;
   } else if (ajuste === 'pregunta') {
-    contenido = <Pregunta encabezado={cabecera('Pregunta')} alTerminar={volver} />;
+    contenido = <Pregunta encabezado={cabecera(t('Pregunta'))} alTerminar={volver} />;
   } else if (ajuste === 'avatar') {
     contenido =
       miAvatar === undefined ? (
         <Pantalla>
-          {cabecera('Mi avatar')}
+          {cabecera(t('Mi avatar'))}
           <Aviso>{error}</Aviso>
         </Pantalla>
       ) : (
@@ -120,7 +127,7 @@ function Principal({ usuario }) {
           usuarioId={usuarioId}
           guardado={miAvatar}
           alGuardar={async () => volver()}
-          encabezado={cabecera('Mi avatar')}
+          encabezado={cabecera(t('Mi avatar'))}
         />
       );
   } else if (grupo) {
@@ -131,7 +138,7 @@ function Principal({ usuario }) {
         usuarioId={usuarioId}
         grupo={grupo}
         guardado={pasos.guardado}
-        selector={cabecera(grupo.nombre, <Opciones opciones={PESTANAS_GRUPO} valor={pestana} alElegir={setPestana} />)}
+        selector={cabecera(grupo.nombre, <Opciones opciones={PESTANAS_GRUPO.map(([id, texto]) => [id, t(texto)])} valor={pestana} alElegir={setPestana} />)}
       />
     );
   } else if (seccion === 'pasos') {
@@ -168,7 +175,7 @@ function Principal({ usuario }) {
               }}
               style={[estilos.pestana, id === seccion && estilos.activa]}
             >
-              <Text style={[estilos.textoPestana, id === seccion && { color: '#145234' }]}>{texto}</Text>
+              <Text style={[estilos.textoPestana, id === seccion && { color: '#145234' }]}>{t(texto)}</Text>
             </Pressable>
           ))}
         </View>
@@ -197,6 +204,7 @@ function Principal({ usuario }) {
         />
       )}
       <Menu
+        alIdioma={alIdioma}
         visible={menu}
         cerrar={() => setMenu(false)}
         nombre={nombre}
@@ -220,7 +228,10 @@ function Principal({ usuario }) {
           pasos.sincronizar(true);
           cargarGrupos();
         }}
-        alSalir={() => supabase.auth.signOut()}
+        alSalir={async () => {
+          await olvidarTelefono().catch(() => {});
+          supabase.auth.signOut();
+        }}
       />
     </>
   );
@@ -231,6 +242,22 @@ export default function App() {
   const [sesion, setSesion] = useState(undefined); // undefined = todavía no se sabe
   const [bromaVista, setBromaVista] = useState(undefined);
   const usuario = sesion?.user;
+  const [lengua, setLengua] = useState(undefined); // 'es' o 'en'
+
+  useEffect(() => {
+    AsyncStorage.getItem('idioma')
+      .catch(() => null)
+      .then((guardado) => {
+        ponerIdioma(guardado);
+        setLengua(idioma());
+      });
+  }, []);
+
+  const cambiarIdioma = (nuevo) => {
+    ponerIdioma(nuevo);
+    setLengua(idioma());
+    AsyncStorage.setItem('idioma', nuevo).catch(() => {});
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSesion(data.session));
@@ -253,19 +280,20 @@ export default function App() {
   };
 
   let contenido;
-  if ((!letrasListas && !errorDeLetras) || sesion === undefined || (sesion && bromaVista === undefined)) {
+  if (!lengua || (!letrasListas && !errorDeLetras) || sesion === undefined || (sesion && bromaVista === undefined)) {
     contenido = <ActivityIndicator size="large" color={color.verde} style={{ flex: 1 }} />;
   } else if (!sesion) {
     contenido = <Entrar />;
   } else if (!bromaVista) {
-    contenido = <Broma nombre={usuario.user_metadata?.nombre ?? 'mi pana'} alTerminar={terminarBroma} />;
+    contenido = <Broma nombre={usuario.user_metadata?.nombre ?? t('mi pana')} alTerminar={terminarBroma} />;
   } else {
     // key: al cambiar de cuenta empieza de cero.
-    contenido = <Principal key={usuario.id} usuario={usuario} />;
+    contenido = <Principal key={usuario.id} usuario={usuario} alIdioma={cambiarIdioma} />;
   }
 
   return (
-    <View style={estilos.fondo}>
+    // key: al cambiar de idioma se vuelve a dibujar todo.
+    <View key={lengua} style={estilos.fondo}>
       <StatusBar style="dark" />
       {contenido}
     </View>

@@ -1,4 +1,6 @@
 // Pasa los errores de Supabase a algo que se entienda.
+import { t } from './idioma';
+
 const MENSAJES = [
   [/leer_duelos|crear_duelo|responder_duelo|foto_en|guardar_foto|bucket not found/i, 'Falta ejecutar supabase/fase5-bloque4.sql en Supabase.'],
   [/public\.pullas|mandar_pulla/i, 'Falta ejecutar supabase/fase5-pullas.sql en Supabase.'],
@@ -18,5 +20,5 @@ const MENSAJES = [
 
 export function mensajeDeError(error) {
   const texto = error?.message ?? String(error);
-  return MENSAJES.find(([patron]) => patron.test(texto))?.[1] ?? texto;
+  return t(MENSAJES.find(([patron]) => patron.test(texto))?.[1] ?? texto);
 }

@@ -1,4 +1,5 @@
 // Recuperar la cuenta: nombre de usuario, pregunta de seguridad y contraseña nueva.
+import { t } from '../idioma';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { mensajeDeError } from '../errores';
@@ -14,25 +15,25 @@ export default function Recuperar({ volver }) {
   const [ocupado, setOcupado] = useState(false);
 
   async function buscar() {
-    if (!usuario.trim()) return setError('Escribe tu nombre de usuario.');
+    if (!usuario.trim()) return setError(t('Escribe tu nombre de usuario.'));
     setOcupado(true);
     setError(null);
     const { data, error } = await supabase.rpc('preguntas_de', { p_usuario: usuario });
     setOcupado(false);
     if (error) return setError(mensajeDeError(error));
-    if (!data.length) return setError('No hay una cuenta con ese nombre y pregunta de seguridad.');
+    if (!data.length) return setError(t('No hay una cuenta con ese nombre y pregunta de seguridad.'));
     setPreguntas(data);
   }
 
   async function cambiar() {
-    if (!respuesta.trim()) return setError('Escribe la respuesta.');
-    if (clave.length < 8) return setError('La contraseña necesita 8 caracteres o más.');
+    if (!respuesta.trim()) return setError(t('Escribe la respuesta.'));
+    if (clave.length < 8) return setError(t('La contraseña necesita 8 caracteres o más.'));
     setOcupado(true);
     setError(null);
     const { data: correo, error } = await supabase.rpc('recuperar_clave', { p_usuario: usuario, p_respuesta: respuesta, p_nueva: clave });
     if (error || !correo) {
       setOcupado(false);
-      return setError(error ? mensajeDeError(error) : 'La respuesta no es esa. Tras 5 fallos hay que esperar una hora.');
+      return setError(error ? mensajeDeError(error) : t('La respuesta no es esa. Tras 5 fallos hay que esperar una hora.'));
     }
     // Con la contraseña puesta se entra directo; App.js cambia de pantalla solo.
     const entrada = await supabase.auth.signInWithPassword({ email: correo, password: clave });
@@ -40,23 +41,23 @@ export default function Recuperar({ volver }) {
       setOcupado(false);
       return setError(mensajeDeError(entrada.error));
     }
-    Alert.alert('Listo', `Tu cuenta es ${correo} y ya tiene la contraseña que escribiste.`);
+    Alert.alert(t('Listo'), t('Tu cuenta es {correo} y ya tiene la contraseña que escribiste.', { correo }));
   }
 
   return (
     <Pantalla>
-      <Titulo>Recuperar cuenta</Titulo>
-      <Campo etiqueta="Nombre de usuario" value={usuario} onChangeText={setUsuario} editable={!preguntas} autoCorrect={false} maxLength={30} />
+      <Titulo>{t('Recuperar cuenta')}</Titulo>
+      <Campo etiqueta={t('Nombre de usuario')} value={usuario} onChangeText={setUsuario} editable={!preguntas} autoCorrect={false} maxLength={30} />
       {preguntas && (
         <>
-          {preguntas.length > 1 ? <Suave>Responde la tuya: {preguntas.join(' / ')}</Suave> : <Suave>{preguntas[0]}</Suave>}
-          <Campo etiqueta="Respuesta" value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
-          <Campo etiqueta="Contraseña" value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder="Nueva, o la misma de antes" />
+          {preguntas.length > 1 ? <Suave>{t('Responde la tuya: {preguntas}', { preguntas: preguntas.map((p) => t(p)).join(' / ') })}</Suave> : <Suave>{t(preguntas[0])}</Suave>}
+          <Campo etiqueta={t('Respuesta')} value={respuesta} onChangeText={setRespuesta} autoCapitalize="none" autoCorrect={false} />
+          <Campo etiqueta={t('Contraseña')} value={clave} onChangeText={setClave} secureTextEntry autoCapitalize="none" placeholder={t('Nueva, o la misma de antes')} />
         </>
       )}
       <Aviso>{error}</Aviso>
-      <Boton texto={preguntas ? 'Guardar y entrar' : 'Continuar'} onPress={preguntas ? cambiar : buscar} ocupado={ocupado} />
-      <Boton tipo="enlace" texto="Volver" onPress={volver} />
+      <Boton texto={t(preguntas ? 'Guardar y entrar' : 'Continuar')} onPress={preguntas ? cambiar : buscar} ocupado={ocupado} />
+      <Boton tipo="enlace" texto={t('Volver')} onPress={volver} />
     </Pantalla>
   );
 }

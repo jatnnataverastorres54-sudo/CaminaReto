@@ -1,4 +1,5 @@
 // Notificaciones locales: las programa el propio teléfono, sin servidor.
+import { t } from './idioma';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -13,7 +14,7 @@ Notifications.setNotificationHandler({
 
 export async function prepararAvisos(grupos) {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CANAL, { name: 'Reto', importance: Notifications.AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync(CANAL, { name: t('Reto'), importance: Notifications.AndroidImportance.DEFAULT });
   }
   const permiso = await Notifications.requestPermissionsAsync();
   if (!permiso.granted) return;
@@ -21,13 +22,14 @@ export async function prepararAvisos(grupos) {
   // Se reprograman cada vez que cambian los grupos. Con el mismo identificador no se duplican,
   // y si dos grupos terminan el mismo día sale un solo aviso.
   const textos = {
-    ultimo: ['Último día del reto', 'Hoy se define quién invita. ¡A caminar!'],
-    resultado: ['Ya hay resultado', 'Abre Pasly para ver quién invita.'],
+    ultimo: [t('Último día del reto'), t('Hoy se define quién invita. ¡A caminar!')],
+    resultado: [t('Ya hay resultado'), t('Abre Pasly para ver quién invita.')],
   };
   const pendientes = {};
   for (const grupo of grupos) {
     const { semana } = await leerSemana(grupo.id);
     for (const aviso of avisosDelReto(semana.inicio, semana.dias ?? 7, new Date())) {
+      if (Platform.OS === 'android' && aviso.tipo === 'resultado') continue;
       pendientes[`${aviso.tipo}-${aviso.fecha.getTime()}`] = aviso;
     }
   }
@@ -53,9 +55,12 @@ export async function avisarSiTePasaron(grupos, usuarioId) {
     await AsyncStorage.setItem(clave, JSON.stringify(delante));
     if (!nuevos.length) continue;
 
-    const nombres = nuevos.map((id) => nombreDe(grupo, id, usuarioId)).join(' y ');
+    const nombres = nuevos.map((id) => nombreDe(grupo, id, usuarioId)).join(t(' y '));
     await Notifications.scheduleNotificationAsync({
-      content: { title: `¡${nombres} te ${nuevos.length > 1 ? 'pasaron' : 'pasó'}!`, body: `En ${grupo.nombre}. Muévete.` },
+      content: {
+        title: t(nuevos.length > 1 ? '¡{nombres} te pasaron!' : '¡{nombres} te pasó!', { nombres }),
+        body: t('En {grupo}. Muévete.', { grupo: grupo.nombre }),
+      },
       trigger: Platform.OS === 'android' ? { channelId: CANAL } : null,
     });
   }

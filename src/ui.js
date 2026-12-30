@@ -1,4 +1,5 @@
 // Colores y piezas que comparten las pantallas.
+import { t } from './idioma';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export const color = {
@@ -79,7 +80,7 @@ export function Boton({ texto, onPress, ocupado, tipo = 'principal' }) {
       style={[estilos.boton, estilos[tipo], ocupado && { opacity: 0.6 }]}
     >
       <Text style={[estilos.textoBoton, tipo !== 'principal' && { color: color.verde }]}>
-        {ocupado ? 'Un momento…' : texto}
+        {ocupado ? t('Un momento…') : texto}
       </Text>
     </Pressable>
   );

@@ -1,4 +1,5 @@
 // Semanas cerradas: invitaciones pendientes y cumplidas.
+import { t } from '../idioma';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { rangoSemana } from '../calculos';
@@ -42,10 +43,10 @@ export default function Historial({ usuarioId, grupo, selector }) {
   return (
     <Pantalla>
       {selector}
-      <Opciones opciones={[['retos', 'Retos'], ['records', 'Récords y medallas']]} valor={vista} alElegir={setVista} />
+      <Opciones opciones={[['retos', t('Retos')], ['records', t('Récords y medallas')]]} valor={vista} alElegir={setVista} />
       <Aviso>{error}</Aviso>
       {vista === 'records' && semanas && <Records usuarioId={usuarioId} grupo={grupo} semanas={semanas} />}
-      {vista === 'retos' && semanas?.length === 0 && <Suave>Todavía no ha terminado ningún reto. Cierran el lunes a las 12:00.</Suave>}
+      {vista === 'retos' && semanas?.length === 0 && <Suave>{t('Todavía no ha terminado ningún reto. Cierran el lunes a las 12:00.')}</Suave>}
 
       {vista === 'retos' && semanas?.map((s) => {
         const ideas = s.opciones_premio.map((o) => o.texto);
@@ -56,29 +57,29 @@ export default function Historial({ usuarioId, grupo, selector }) {
           <View key={s.id} style={[estilos.tarjeta, pendiente && { backgroundColor: color.coral }]}>
             <Text style={estilos.titulo}>
               {s.ganador_id
-                ? `${nombre(s.perdedor_id)} → ${nombre(s.ganador_id)}: ${s.premio ?? 'premio por escoger'}`
-                : 'Empate: nadie paga'}
+                ? `${nombre(s.perdedor_id)} → ${nombre(s.ganador_id)}: ${s.premio ?? t('premio por escoger')}`
+                : t('Empate: nadie paga')}
             </Text>
             <Text style={estilos.fecha}>
               {rangoSemana(s.inicio, s.dias)}
-              {s.cumplida_en ? ' · cumplida' : pendiente ? ' · pendiente' : ''}
+              {s.cumplida_en ? ` · ${t('cumplida')}` : pendiente ? ` · ${t('pendiente')}` : ''}
             </Text>
 
             {meTocaEscoger && s.modo === 'ganador' && (
               <>
                 {ideas.length > 0 && <Opciones opciones={ideas.map((t) => [t, t])} alElegir={(t) => escoger(s.id, t)} />}
-                <Campo etiqueta="O escribe lo que quieras" value={escrito} onChangeText={setEscrito} maxLength={60} />
-                <Boton texto="Escoger" onPress={() => escrito.trim() && escoger(s.id, escrito.trim())} />
+                <Campo etiqueta={t('O escribe lo que quieras')} value={escrito} onChangeText={setEscrito} maxLength={60} />
+                <Boton texto={t('Escoger')} onPress={() => escrito.trim() && escoger(s.id, escrito.trim())} />
               </>
             )}
             {meTocaEscoger && s.modo === 'perdedor' && (
               ideas.length > 0 ? (
                 <>
-                  <Suave style={{ fontSize: 14 }}>Te toca escoger qué invitas:</Suave>
+                  <Suave style={{ fontSize: 14 }}>{t('Te toca escoger qué invitas:')}</Suave>
                   <Opciones opciones={ideas.map((t) => [t, t])} alElegir={(t) => escoger(s.id, t)} />
                 </>
               ) : (
-                <Suave style={{ fontSize: 14 }}>Nadie propuso ideas: pónganse de acuerdo entre ustedes.</Suave>
+                <Suave style={{ fontSize: 14 }}>{t('Nadie propuso ideas: pónganse de acuerdo entre ustedes.')}</Suave>
               )
             )}
 
@@ -92,12 +93,12 @@ export default function Historial({ usuarioId, grupo, selector }) {
             )}
 
             {pendiente && s.ganador_id === usuarioId && (
-              <Boton tipo="borde" texto="Marcar como cumplida" onPress={() => llamar('marcar_cumplida', { p_semana: s.id })} />
+              <Boton tipo="borde" texto={t('Marcar como cumplida')} onPress={() => llamar('marcar_cumplida', { p_semana: s.id })} />
             )}
           </View>
         );
       })}
-      <Boton tipo="enlace" texto="Actualizar" onPress={cargar} />
+      <Boton tipo="enlace" texto={t('Actualizar')} onPress={cargar} />
     </Pantalla>
   );
 }

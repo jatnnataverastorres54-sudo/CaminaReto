@@ -1,4 +1,5 @@
 // "¡Te retan!": sale a pantalla completa la primera vez que te llega un reto 2 contra 2.
+import { t } from './idioma';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
@@ -57,25 +58,25 @@ export default function Retado({ grupos, usuarioId, revisar, alContestar }) {
     <Modal animationType="fade" statusBarTranslucent onRequestClose={cerrar}>
       <View style={estilos.fondo}>
         <Text style={estilos.aviso}>{grupo.nombre.toUpperCase()}</Text>
-        <Text style={estilos.titulo}>⚔️ ¡Te retan!</Text>
+        <Text style={estilos.titulo}>{t('⚔️ ¡Te retan!')}</Text>
         <View style={estilos.tarjeta}>
           <Text style={estilos.equipo}>{equipo(grupo, duelo.jugadores.slice(0, 2), usuarioId)}</Text>
-          <Text style={estilos.contra}>contra</Text>
+          <Text style={estilos.contra}>{t('contra')}</Text>
           <Text style={estilos.equipo}>{equipo(grupo, duelo.jugadores.slice(2), usuarioId)}</Text>
           <Text style={estilos.detalle}>
-            {duelo.dias === 1 ? '1 día' : duelo.dias === 3 ? '3 días' : '1 semana'} · se apuesta: {duelo.apuesta}
+            {t(duelo.dias === 1 ? '1 día' : duelo.dias === 3 ? '3 días' : '1 semana')} · {t('se apuesta: {apuesta}', { apuesta: duelo.apuesta })}
           </Text>
         </View>
         <View style={{ flex: 1 }} />
         {error && <Text style={estilos.error}>{error}</Text>}
         <Pressable accessibilityRole="button" onPress={() => responder(true)} style={estilos.boton}>
-          <Text style={estilos.textoBoton}>Acepto 💪</Text>
+          <Text style={estilos.textoBoton}>{t('Acepto 💪')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => responder(false)} style={estilos.enlace}>
-          <Text style={estilos.textoEnlace}>Me da miedo 🐔</Text>
+          <Text style={estilos.textoEnlace}>{t('Me da miedo 🐔')}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={cerrar} style={estilos.enlace}>
-          <Text style={[estilos.textoEnlace, { fontSize: 14 }]}>Luego lo veo</Text>
+          <Text style={[estilos.textoEnlace, { fontSize: 14 }]}>{t('Luego lo veo')}</Text>
         </Pressable>
       </View>
     </Modal>

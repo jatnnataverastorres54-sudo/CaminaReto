@@ -1,4 +1,5 @@
 // Pantalla principal: solo tus grupos.
+import { t } from '../idioma';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { circulos, etiqueta } from '../calculos';
@@ -16,7 +17,7 @@ const TONOS = {
 const FONDOS = [color.verde, color.azul, color.suave];
 
 export const compartirCodigo = (grupo) =>
-  Share.share({ message: `Únete a mi grupo "${grupo.nombre}" en Pasly con el código ${grupo.codigo}` });
+  Share.share({ message: t('Únete a mi grupo "{grupo}" en Pasly con el código {codigo}', { grupo: grupo.nombre, codigo: grupo.codigo }) });
 
 // El panel de abajo para crear un grupo o unirse a uno. `tipo`: 'crear' o 'unirse'.
 function Hoja({ tipo, cerrar, alTerminar }) {
@@ -26,8 +27,8 @@ function Hoja({ tipo, cerrar, alTerminar }) {
   const crear = tipo === 'crear';
 
   async function enviar() {
-    if (crear && !texto.trim()) return setError('Ponle un nombre al grupo.');
-    if (!crear && texto.trim().length !== 6) return setError('El código tiene 6 caracteres.');
+    if (crear && !texto.trim()) return setError(t('Ponle un nombre al grupo.'));
+    if (!crear && texto.trim().length !== 6) return setError(t('El código tiene 6 caracteres.'));
     setOcupado(true);
     const { error } = crear
       ? await supabase.rpc('crear_grupo', { p_nombre: texto.trim() })
@@ -41,21 +42,21 @@ function Hoja({ tipo, cerrar, alTerminar }) {
   return (
     <Modal transparent animationType="slide" onRequestClose={cerrar} statusBarTranslucent>
       <KeyboardAvoidingView style={estilos.velo} behavior="padding">
-        <Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={cerrar} />
+        <Pressable accessibilityLabel={t('Cerrar')} style={{ flex: 1 }} onPress={cerrar} />
         <View style={estilos.hoja}>
-          <Text style={estilos.subtitulo}>{crear ? 'Crear grupo' : 'Unirme a un grupo'}</Text>
+          <Text style={estilos.subtitulo}>{t(crear ? 'Crear grupo' : 'Unirme a un grupo')}</Text>
           <Aviso>{error}</Aviso>
           <Campo
-            etiqueta={crear ? 'Nombre del grupo' : 'Código de invitación'}
+            etiqueta={t(crear ? 'Nombre del grupo' : 'Código de invitación')}
             value={texto}
             onChangeText={(t) => setTexto(crear ? t : t.toUpperCase())}
             maxLength={crear ? 40 : 6}
             autoCapitalize={crear ? 'sentences' : 'characters'}
             autoCorrect={false}
             autoFocus
-            placeholder={crear ? 'Los Caminantes' : 'ABC123'}
+            placeholder={crear ? t('Los Caminantes') : 'ABC123'}
           />
-          <Boton texto={crear ? 'Crear' : 'Unirme'} onPress={enviar} ocupado={ocupado} />
+          <Boton texto={t(crear ? 'Crear' : 'Unirme')} onPress={enviar} ocupado={ocupado} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -89,30 +90,30 @@ export default function Inicio({ usuarioId, grupos, error, recargar, abrirMenu, 
   }
 
   const confirmar = (grupo) =>
-    Alert.alert('Salir del grupo', `¿Seguro que quieres salir de ${grupo.nombre}?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Salir', style: 'destructive', onPress: () => salirDe(grupo) },
+    Alert.alert(t('Salir del grupo'), t('¿Seguro que quieres salir de {grupo}?', { grupo: grupo.nombre }), [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Salir'), style: 'destructive', onPress: () => salirDe(grupo) },
     ]);
 
   return (
     <Pantalla>
       <View style={estilos.arriba}>
-        <BotonIcono icono="menu" etiqueta="Abrir menú" onPress={abrirMenu} />
+        <BotonIcono icono="menu" etiqueta={t('Abrir menú')} onPress={abrirMenu} />
         <View style={{ flex: 1 }} />
-        <BotonIcono icono="unirse" etiqueta="Unirme con código" onPress={() => setHoja('unirse')} fondo={color.verdeClaro} tinta={color.verde} />
-        <BotonIcono icono="crear" etiqueta="Crear grupo" onPress={() => setHoja('crear')} fondo={color.verde} tinta="#FFFFFF" />
+        <BotonIcono icono="unirse" etiqueta={t('Unirme con código')} onPress={() => setHoja('unirse')} fondo={color.verdeClaro} tinta={color.verde} />
+        <BotonIcono icono="crear" etiqueta={t('Crear grupo')} onPress={() => setHoja('crear')} fondo={color.verde} tinta="#FFFFFF" />
       </View>
-      <Text style={estilos.titulo}>Mis grupos</Text>
+      <Text style={estilos.titulo}>{t('Mis grupos')}</Text>
       <Aviso>{error ?? aviso}</Aviso>
 
       {!grupos && !error && <ActivityIndicator color={color.verde} />}
       {grupos?.length === 0 && (
-        <Suave>Todavía no tienes grupos. Crea uno con el botón + o únete con un código. Para competir necesitas al menos un rival.</Suave>
+        <Suave>{t('Todavía no tienes grupos. Crea uno con el botón + o únete con un código. Para competir necesitas al menos un rival.')}</Suave>
       )}
 
       {grupos?.map((grupo) => (
         <View key={grupo.id} style={estilos.tarjeta}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${grupo.nombre}`} onPress={() => abrirGrupo(grupo.id)} style={{ gap: 12 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Abrir {grupo}', { grupo: grupo.nombre })} onPress={() => abrirGrupo(grupo.id)} style={{ gap: 12 }}>
             <View style={estilos.cabecera}>
               <Text style={estilos.subtitulo} numberOfLines={1}>{grupo.nombre}</Text>
               {etiquetas[grupo.id] && <Text style={[estilos.chip, TONOS[etiquetas[grupo.id].tono]]}>{etiquetas[grupo.id].texto}</Text>}
@@ -127,10 +128,10 @@ export default function Inicio({ usuarioId, grupos, error, recargar, abrirMenu, 
           </Pressable>
           <View style={estilos.acciones}>
             <Pressable accessibilityRole="button" onPress={() => compartirCodigo(grupo)} style={[estilos.accion, { flex: 1, backgroundColor: color.verdeClaro }]}>
-              <Text style={[estilos.textoAccion, { color: '#145234' }]}>Compartir código</Text>
+              <Text style={[estilos.textoAccion, { color: '#145234' }]}>{t('Compartir código')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => confirmar(grupo)} style={[estilos.accion, { backgroundColor: color.coral }]}>
-              <Text style={[estilos.textoAccion, { color: color.coralOscuro }]}>Salir del grupo</Text>
+              <Text style={[estilos.textoAccion, { color: color.coralOscuro }]}>{t('Salir del grupo')}</Text>
             </Pressable>
           </View>
         </View>
