@@ -2,6 +2,9 @@
 import { t } from './idioma';
 
 const MENSAJES = [
+  [/perfiles_nombre_unico/i, 'Ese nombre ya está en uso. Elige otro.'],
+  [/mis_amigos|ultimos_mensajes|buscar_personas|mandar_mensaje|pedir_amistad|responder_amistad|quitar_amigo|public\.mensajes/i, 'Falta ejecutar supabase/fase9.sql en Supabase.'],
+  [/solo para quien va de último/i, 'Falta ejecutar supabase/fase8.sql en Supabase.'],
   [/pullas\.texto|p_texto|column .?texto/i, 'Falta ejecutar supabase/fase7.sql en Supabase.'],
   [/leer_duelos|crear_duelo|responder_duelo|foto_en|guardar_foto|bucket not found/i, 'Falta ejecutar supabase/fase5-bloque4.sql en Supabase.'],
   [/public\.pullas|mandar_pulla/i, 'Falta ejecutar supabase/fase5-pullas.sql en Supabase.'],

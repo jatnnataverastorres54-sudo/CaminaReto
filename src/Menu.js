@@ -1,6 +1,7 @@
 // Menú lateral.
 import { idioma, t } from './idioma';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { VERSION } from './actualizacion';
 import { avatarDe } from './avatar';
 import Corredor from './Corredor';
 import { Opciones, color, letra } from './ui';
@@ -13,7 +14,7 @@ function Opcion({ texto, onPress, salida }) {
   );
 }
 
-export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alClave, alPregunta, alActualizar, alSalir, alIdioma }) {
+export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioId, alAvatar, alNombre, alBuscarVersion, alClave, alPregunta, alActualizar, alSalir, alIdioma }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={cerrar} statusBarTranslucent>
       <View style={estilos.fondo}>
@@ -31,9 +32,12 @@ export default function Menu({ visible, cerrar, nombre, correo, avatar, usuarioI
             </View>
           </View>
           <Opcion texto={t('Mi avatar')} onPress={alAvatar} />
+          <Opcion texto={t('Nombre de usuario')} onPress={alNombre} />
           <Opcion texto={t('Cambiar contraseña')} onPress={alClave} />
           <Opcion texto={t('Pregunta de seguridad')} onPress={alPregunta} />
           <Opcion texto={t('Actualizar')} onPress={alActualizar} />
+          <Opcion texto={t('Buscar actualización')} onPress={alBuscarVersion} />
+          <Text style={estilos.correo}>{t('Versión {v}', { v: VERSION })}</Text>
           <Text style={estilos.correo}>{t('Idioma')}</Text>
           <Opciones opciones={[['es', 'Español'], ['en', 'English']]} valor={idioma()} alElegir={alIdioma} />
           <View style={{ flex: 1 }} />

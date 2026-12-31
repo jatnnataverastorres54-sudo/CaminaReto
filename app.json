@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pasly",
     "slug": "caminareto",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
@@ -18,7 +18,8 @@
         "foregroundImage": "./assets/icono-android.png",
         "backgroundColor": "#1F7A4D"
       },
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "versionCode": 2
     },
     "plugins": [
       [

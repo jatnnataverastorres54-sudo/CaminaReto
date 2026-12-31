@@ -1,13 +1,15 @@
 // Pantalla principal: solo tus grupos.
 import { t } from '../idioma';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { circulos, etiqueta } from '../calculos';
 import { leerHistorial, leerSemana } from '../datos';
 import { mensajeDeError } from '../errores';
 import BotonIcono from '../iconos';
 import { supabase } from '../supabase';
 import { Aviso, Boton, Campo, Pantalla, Suave, color, letra } from '../ui';
+
+const esAndroid = Platform.OS === 'android';
 
 const TONOS = {
   verde: { backgroundColor: color.verdeClaro, color: '#145234' },
@@ -63,7 +65,7 @@ function Hoja({ tipo, cerrar, alTerminar }) {
   );
 }
 
-export default function Inicio({ usuarioId, grupos, error, recargar, abrirMenu, abrirGrupo }) {
+export default function Inicio({ usuarioId, grupos, error, recargar, abrirMenu, abrirGrupo, nueva, alInstalar }) {
   const [hoja, setHoja] = useState(null);
   const [etiquetas, setEtiquetas] = useState({});
   const [aviso, setAviso] = useState(null);
@@ -105,6 +107,17 @@ export default function Inicio({ usuarioId, grupos, error, recargar, abrirMenu, 
       </View>
       <Text style={estilos.titulo}>{t('Mis grupos')}</Text>
       <Aviso>{error ?? aviso}</Aviso>
+      {nueva && (
+        <View style={estilos.tarjeta}>
+          <Text style={estilos.subtitulo}>{t('✨ Hay una versión nueva: {v}', { v: nueva.version })}</Text>
+          <Suave>
+            {t(esAndroid
+              ? 'Descárgala y ábrela para instalarla encima. No pierdes nada.'
+              : 'En iPhone se instala desde la computadora con Sideloadly, encima de la que tienes.')}
+          </Suave>
+          <Boton texto={t(esAndroid ? 'Descargar actualización' : 'Ver descarga')} onPress={alInstalar} />
+        </View>
+      )}
 
       {!grupos && !error && <ActivityIndicator color={color.verde} />}
       {grupos?.length === 0 && (

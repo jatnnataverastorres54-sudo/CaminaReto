@@ -73,3 +73,11 @@ Ejecuta `fase6.sql` una sola vez.
 ## Burlas personalizadas
 
 Ejecuta `fase7.sql` una sola vez.
+
+## Burlas a cualquiera
+
+Ejecuta `fase8.sql` una sola vez.
+
+## Nombres únicos, amigos y mensajes
+
+Ejecuta `fase9.sql` una sola vez.

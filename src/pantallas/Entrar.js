@@ -27,6 +27,14 @@ export default function Entrar() {
 
     setOcupado(true);
     setError(null);
+    if (nueva) {
+      // Si falta fase9.sql esta consulta falla y se sigue: el servidor le agrega un número.
+      const libre = await supabase.rpc('nombre_libre', { p_nombre: nombre.trim() });
+      if (libre.data === false) {
+        setOcupado(false);
+        return setError(t('Ese nombre ya está en uso. Elige otro.'));
+      }
+    }
     const { data, error } = nueva
       ? await supabase.auth.signUp({ email, password: clave, options: { data: { nombre: nombre.trim() } } })
       : await supabase.auth.signInWithPassword({ email, password: clave });

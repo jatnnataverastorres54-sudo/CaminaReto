@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marcaDePulla, pullaSinVer, ventajaDelSiguiente, resumen, rachaDeDias, mejorReto, medallas, circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
+import { porLeer, horaDeMensaje, esMasNueva, marcaDePulla, pullaSinVer, ventajaDelSiguiente, resumen, rachaDeDias, mejorReto, medallas, circulos, etiqueta, diasASincronizar, diasDeLaSemana, diasQueQuedan, avisosDelReto, sumarDias, inicioDeSemana, porGuardar, rangoSemana, sumarPorDia, teAcabanDePasar, vanDelante } from '../src/calculos.js';
 import { angulos, avatarDe } from '../src/avatar.js';
 
 test('la semana empieza el lunes, también cuando hoy es domingo', () => {
@@ -101,4 +101,15 @@ test('burlas: cuál falta por ver y por cuánto vas de último', () => {
   const tabla = [{ usuario_id: 'a', pasos: 900, puesto: 1 }, { usuario_id: 'b', pasos: 500, puesto: 2 }, { usuario_id: 'yo', pasos: 100, puesto: 3 }];
   assert.equal(ventajaDelSiguiente(tabla, 'yo'), 400);
   assert.equal(ventajaDelSiguiente(tabla, 'b'), null);
+});
+
+test('mensajes sin leer, hora y versiones', () => {
+  const ultimos = [{ grupo_id: 'g', persona_id: null, id: 5, de_id: 'b' }, { grupo_id: null, persona_id: 'b', id: 7, de_id: 'yo' }, { grupo_id: null, persona_id: 'c', id: 9, de_id: 'c' }];
+  assert.deepEqual(porLeer(ultimos, { c: 9 }, 'yo'), ['g']);
+  const ahora = new Date(2026, 11, 30, 18, 0);
+  assert.equal(horaDeMensaje(new Date(2026, 11, 30, 9, 5), ahora), '9:05');
+  assert.equal(horaDeMensaje(new Date(2026, 11, 29, 9, 5), ahora), '29/12');
+  assert.equal(esMasNueva('v1.10.0', '1.9.2'), true);
+  assert.equal(esMasNueva('v1.1.0', '1.1.0'), false);
+  assert.equal(esMasNueva('v1.0.9', '1.1.0'), false);
 });

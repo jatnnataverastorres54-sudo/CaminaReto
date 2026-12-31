@@ -49,6 +49,10 @@ export async function leerHistorial(grupoId) {
   );
 }
 
+export async function leerMiNombre(usuarioId) {
+  return revisar(await supabase.from('perfiles').select('nombre').eq('id', usuarioId).single()).nombre;
+}
+
 export async function leerMiAvatar(usuarioId) {
   return revisar(await supabase.from('perfiles').select('avatar').eq('id', usuarioId).single()).avatar;
 }

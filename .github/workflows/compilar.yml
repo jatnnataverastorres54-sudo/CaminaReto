@@ -85,3 +85,27 @@ jobs:
           name: Pasly-ipa
           path: Pasly.ipa
           if-no-files-found: error
+
+  # Publica la descarga que la app busca. Solo cuando cambia la versión en app.json.
+  publicar:
+    name: Publicar la versión
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FIRMA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Crear la publicación
+        run: |
+          if [ -z "$FIRMA" ]; then echo "::warning::Sin la firma propia no se publica."; exit 0; fi
+          version="v$(node -p "require('./app.json').expo.version")"
+          if gh release view "$version" >/dev/null 2>&1; then echo "$version ya estaba publicada."; exit 0; fi
+          gh run download "$GITHUB_RUN_ID" -n Pasly-apk -D descarga
+          gh run download "$GITHUB_RUN_ID" -n Pasly-ipa -D descarga
+          mv descarga/app-release.apk descarga/Pasly.apk
+          gh release create "$version" descarga/Pasly.apk descarga/Pasly.ipa --target "$GITHUB_SHA" --title "Pasly $version" --notes "Android: abre Pasly.apk. iPhone: instala Pasly.ipa con Sideloadly."

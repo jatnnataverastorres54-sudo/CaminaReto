@@ -209,3 +209,27 @@ export function ventajaDelSiguiente(posiciones, usuarioId) {
   const delante = posiciones.filter((p) => p.puesto < yo.puesto).map((p) => p.pasos);
   return delante.length ? Math.min(...delante) - yo.pasos : null;
 }
+
+// Conversaciones con algo de otra persona que todavía no has abierto.
+export function porLeer(ultimos, vistos, usuarioId) {
+  return ultimos
+    .filter((m) => m.de_id !== usuarioId && m.id > (vistos[m.grupo_id ?? m.persona_id] ?? 0))
+    .map((m) => m.grupo_id ?? m.persona_id);
+}
+
+// La hora si es de hoy; si no, el día y el mes.
+export function horaDeMensaje(cuando, ahora) {
+  const d = new Date(cuando);
+  const dos = (n) => String(n).padStart(2, '0');
+  return d.toDateString() === ahora.toDateString() ? `${d.getHours()}:${dos(d.getMinutes())}` : `${d.getDate()}/${d.getMonth() + 1}`;
+}
+
+// Compara versiones como "v1.10.0" y "1.9.2".
+export function esMasNueva(publicada, actual) {
+  const partes = (v) => String(v).replace(/^v/, '').split('.').map(Number);
+  const [a, b] = [partes(publicada), partes(actual)];
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}

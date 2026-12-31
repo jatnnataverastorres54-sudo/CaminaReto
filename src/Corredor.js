@@ -33,7 +33,7 @@ function Pierna({ piel, grosor, angulo, zapato, detras }) {
         <Path d="M36.5 73 Q33.5 80 37 94 L40.5 94 Q43 82 41.5 73 Z" fill={piel} />
         <Path d="M37 89 H40.8 V95 H37 Z" fill="#FFFFFF" />
         <Path d="M35.5 93 Q40 92 43 95 L49 96.5 Q50 100 46 100 H36 Q34 97 35.5 93 Z" fill={zapato} />
-        <Path d="M35.5 99 H48" stroke="#FFFFFF" strokeWidth="1.6" />
+        <Path d="M35.5 99 H48" stroke="#232B36" strokeWidth="1.6" />
       </G>
       {detras && <Path d="M34.5 53 Q33 64 36.5 75 L41.5 75 Q45 63 43.5 53 Z" fill="#000000" opacity="0.18" />}
     </G>
@@ -64,7 +64,7 @@ export default function Corredor({ avatar, fase, ancho = 78, corona = false }) {
     <Svg width={ancho} height={(ancho * 114) / 80} viewBox="0 -12 80 114">
       <Ellipse cx="41" cy="100" rx="22" ry="3.5" fill="#000000" opacity="0.22" />
       <Brazo piel={piel} color={color} angulo={b.hombro} detras />
-      <Pierna piel={piel} grosor={grosor} angulo={b} zapato="#3A4553" detras />
+      <Pierna piel={piel} grosor={grosor} angulo={b} zapato="#D5DBE3" detras />
       <Path d="M44 19 L48 21 L47 27 L42 26 Z" fill={piel} />
       <Path d="M40 24 Q46 22 49.5 28 Q52 34 46 40 Q43 46 44.5 55 L33.5 56 Q33 46 35.5 38 Q35 28 40 24 Z" fill={color} stroke={color} strokeWidth={grosor} strokeLinejoin="round" />
       <Path d="M40 24 Q35 28 35.5 38 Q33 46 33.5 56 L38 55.7 Q37 44 39 36 Q39 29 43 24 Z" fill="#000000" opacity="0.18" />
